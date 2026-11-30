@@ -11,17 +11,18 @@ var CONTACTS = {
 var T = {
   en: {
     "meta-title": "BAR 27 — rooftop bar with a pool on the 27th floor, Nha Trang",
-    "meta-desc": "Rooftop bar on top of Majestic Premium Hotel, Nha Trang: pool, sunset over the bay, cocktails and shisha. Daily 16:00–02:00. Book a table online.",
-    "a-sky": "Sunset over Nha Trang bay from the Bar 27 rooftop", "a-pool": "Lit infinity pool with loungers", "a-corona": "Corona with lime on the Bar 27 bar counter",
-    h1: "Sunset by the pool on the 27th floor", sub: "Rooftop bar at Majestic Premium Hotel · Trần Phú · daily 16:00–02:00",
+    "meta-desc": "Rooftop bar on top of Majestic Premium Hotel, Nha Trang: pool, a VIP room with a sunset view, cocktails and shisha. Daily 16:00–02:00. Book a table online.",
+    "a-sky": "Evening sky over Nha Trang bay from the Bar 27 rooftop", "a-pool": "Lit infinity pool with loungers", "a-corona": "Corona with lime on the Bar 27 bar counter",
+    h1: "Pool, shisha and sunset on the 27th floor", sub: "Rooftop bar at Majestic Premium Hotel · Trần Phú · daily 16:00–02:00",
     book: "Book a table", seemenu: "Menu", f1: "floor, bay view", f2: "on Google Maps", f3: "open until",
     "tl-k": "Rooftop evening", "tl-h": "One evening at Bar 27",
-    s1h: "Pool and sunset", s1p: "We open while it's still light. Loungers by the infinity pool, the sun sets behind the islands.",
+    s1h: "Pool", s1p: "We open while it's still light. Loungers by the infinity pool overlooking the bay and the islands.",
+    s5h: "Sunset from the VIP room", s5p: "You can't see the sunset from the pool, but the VIP room windows look right at it.",
     s2h: "Cocktails", s2p: "Our bartender speaks English and Russian. Classics and signature drinks.",
     s3h: "Shisha", s3p: "Shisha on sofas at the edge of the terrace. Quiet music, easy to talk.",
     s4h: "City lights", s4p: "The Trần Phú waterfront at night with Vinpearl across the bay. Open until 2 am, weekdays too.",
-    "sun-k": "Every day", "sun-p": "The best time to come: from opening until sunset. Take a lounger by the pool and catch the sunset with a cocktail.",
-    "z-k": "The space", "z-h": "Three zones on one roof",
+    "z-k": "The space", "z-h": "Four zones on one roof",
+    "v-k": "Private room", "v-h": "VIP room with a sunset view", "v-p": "A private room for your group. This is where you see the sunset, and after dark you can play on the big screen.", v1: "Sunset view", v2: "Air conditioning", v3: "Large TV", v4: "Game console", "v-b": "Book the VIP room",
     z1h: "Lounge", z1p: "Leather sofas under the canopy, views of the bay and Vinpearl. For groups and shisha.",
     z2h: "Pool", z2p: "Loungers by the water above the city", z3h: "Edge tables", z3p: "For two, overlooking the waterfront",
     "way-k": "How to find us", "way-h": "Three steps to the roof",
@@ -37,7 +38,7 @@ var T = {
     r3: "“Smoking a great shisha, looking at Vinpearl, and I don't want to leave.”",
     "r-all": "All reviews on Google Maps →",
     "b-k": "Booking", "b-h": "Book a table", fd: "Date", ft: "Time", fg: "Guests", fz: "Area",
-    zo1: "Lounge", zo2: "By the pool", zo3: "Edge table", zo4: "Any", fn: "Name", fc: "Requests", fcp: "e.g. shisha, birthday",
+    zo1: "Lounge", zo5: "VIP room", zo2: "By the pool", zo3: "Edge table", zo4: "Any", fn: "Name", fc: "Requests", fcp: "e.g. shisha, birthday",
     fs: "Send your request the way you like, the bar will reply in the messenger:",
     "c-k": "Contacts", "c-map": "Open in Google Maps", "c-n": "Open daily 16:00–02:00.",
     foot: "Pool · Cocktails · Shisha · Music", dock: "Book a table",
@@ -49,17 +50,18 @@ var T = {
   },
   vi: {
     "meta-title": "BAR 27 — rooftop bar có hồ bơi tầng 27, Nha Trang",
-    "meta-desc": "Rooftop bar trên sân thượng khách sạn Majestic Premium, Nha Trang: hồ bơi, hoàng hôn trên vịnh, cocktail và shisha. Mở cửa 16:00–02:00 mỗi ngày. Đặt bàn online.",
-    "a-sky": "Hoàng hôn trên vịnh Nha Trang từ sân thượng Bar 27", "a-pool": "Hồ bơi vô cực có đèn và ghế nằm", "a-corona": "Bia Corona với chanh trên quầy bar Bar 27",
-    h1: "Hoàng hôn bên hồ bơi tầng 27", sub: "Rooftop bar khách sạn Majestic Premium · Trần Phú · mở cửa 16:00–02:00 mỗi ngày",
+    "meta-desc": "Rooftop bar trên sân thượng khách sạn Majestic Premium, Nha Trang: hồ bơi, phòng VIP ngắm hoàng hôn, cocktail và shisha. Mở cửa 16:00–02:00 mỗi ngày. Đặt bàn online.",
+    "a-sky": "Bầu trời chiều trên vịnh Nha Trang từ sân thượng Bar 27", "a-pool": "Hồ bơi vô cực có đèn và ghế nằm", "a-corona": "Bia Corona với chanh trên quầy bar Bar 27",
+    h1: "Hồ bơi, shisha và hoàng hôn ở tầng 27", sub: "Rooftop bar khách sạn Majestic Premium · Trần Phú · mở cửa 16:00–02:00 mỗi ngày",
     book: "Đặt bàn", seemenu: "Menu", f1: "tầng, view vịnh", f2: "trên Google Maps", f3: "mở cửa đến",
     "tl-k": "Buổi tối trên sân thượng", "tl-h": "Một buổi tối ở Bar 27",
-    s1h: "Hồ bơi và hoàng hôn", s1p: "Mở cửa khi trời còn sáng. Ghế nằm cạnh hồ bơi vô cực, mặt trời lặn sau những hòn đảo.",
+    s1h: "Hồ bơi", s1p: "Mở cửa khi trời còn sáng. Ghế nằm cạnh hồ bơi vô cực, nhìn ra vịnh và những hòn đảo.",
+    s5h: "Hoàng hôn từ phòng VIP", s5p: "Từ hồ bơi không thấy hoàng hôn, nhưng từ cửa sổ phòng VIP thì ngắm rất rõ.",
     s2h: "Cocktail", s2p: "Bartender nói tiếng Anh và tiếng Nga. Cocktail cổ điển và đồ uống đặc biệt.",
     s3h: "Shisha", s3p: "Shisha trên sofa sát mép sân thượng. Nhạc nhẹ, dễ trò chuyện.",
     s4h: "Ánh đèn thành phố", s4p: "Đường Trần Phú về đêm và Vinpearl phía bên kia vịnh. Mở cửa đến 2 giờ sáng, kể cả ngày thường.",
-    "sun-k": "Mỗi ngày", "sun-p": "Thời điểm đẹp nhất: từ lúc mở cửa đến hoàng hôn. Chọn ghế cạnh hồ bơi và ngắm hoàng hôn cùng ly cocktail.",
-    "z-k": "Không gian", "z-h": "Ba khu vực trên một sân thượng",
+    "z-k": "Không gian", "z-h": "Bốn khu vực trên một sân thượng",
+    "v-k": "Phòng riêng", "v-h": "Phòng VIP ngắm hoàng hôn", "v-p": "Phòng riêng cho nhóm của bạn. Đây là nơi ngắm hoàng hôn, và khi trời tối có thể chơi game trên màn hình lớn.", v1: "View hoàng hôn", v2: "Điều hòa", v3: "TV màn hình lớn", v4: "Máy chơi game", "v-b": "Đặt phòng VIP",
     z1h: "Lounge", z1p: "Sofa da dưới mái che, view vịnh và Vinpearl. Phù hợp đi nhóm và hút shisha.",
     z2h: "Hồ bơi", z2p: "Ghế nằm cạnh hồ, phía trên thành phố", z3h: "Bàn sát mép", z3p: "Cho hai người, nhìn ra đường biển",
     "way-k": "Đường đến quán", "way-h": "Ba bước lên sân thượng",
@@ -75,7 +77,7 @@ var T = {
     r3: "“Hút shisha ngon, ngắm Vinpearl, và chẳng muốn về.”",
     "r-all": "Xem tất cả đánh giá trên Google Maps →",
     "b-k": "Đặt bàn", "b-h": "Đặt bàn", fd: "Ngày", ft: "Giờ", fg: "Số khách", fz: "Khu vực",
-    zo1: "Lounge", zo2: "Cạnh hồ bơi", zo3: "Bàn sát mép", zo4: "Bất kỳ", fn: "Tên", fc: "Yêu cầu", fcp: "Ví dụ: shisha, sinh nhật",
+    zo1: "Lounge", zo5: "Phòng VIP", zo2: "Cạnh hồ bơi", zo3: "Bàn sát mép", zo4: "Bất kỳ", fn: "Tên", fc: "Yêu cầu", fcp: "Ví dụ: shisha, sinh nhật",
     fs: "Gửi yêu cầu qua kênh bạn thích, quán sẽ trả lời qua tin nhắn:",
     "c-k": "Liên hệ", "c-map": "Mở trên Google Maps", "c-n": "Mở cửa mỗi ngày 16:00–02:00.",
     foot: "Hồ bơi · Cocktail · Shisha · Âm nhạc", dock: "Đặt bàn",
@@ -221,6 +223,11 @@ function submitVia(ch) {
     navigator.clipboard.writeText(msg).then(function () { showStatus(t("okCopy")); }, function () { showStatus(t("copyFail"), msg); });
   } else { showStatus(t("copyFail"), msg); }
 }
+
+/* "Book the VIP room" preselects the VIP zone in the form */
+document.querySelectorAll("[data-zone]").forEach(function (a) {
+  a.addEventListener("click", function () { var z = document.getElementById("fZone"); if (z) z.value = a.dataset.zone; });
+});
 
 /* ---------- init ---------- */
 document.querySelectorAll(".lang button").forEach(function (b) { b.addEventListener("click", function () { setLang(b.dataset.l, true); }); });

@@ -61,10 +61,16 @@ section{display:flex;flex-direction:column;gap:16px;padding-block:36px 8px}
 .step h3{font-size:19px}
 .step p{font-size:14px;color:var(--soft)}
 
-.sun{background:linear-gradient(160deg,#f4b277,#d98a8f 55%,#8f7fb0);color:#fff;border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:6px}
-.sun .kick{color:#fff}
-.sun .big{font-family:var(--display);font-size:40px;line-height:1}
-.sun p{font-size:14px}
+.vipline{display:flex;flex-direction:column;gap:6px;padding:16px;border-radius:10px;background:linear-gradient(160deg,#f4b277,#d98a8f 55%,#8f7fb0);color:#fff;text-decoration:none}
+.vipline b{font-family:var(--display);text-transform:uppercase;font-size:19px;font-weight:600}
+.vipline span{font-size:14px}
+.z.vip{background:linear-gradient(160deg,#f4b277,#d98a8f 50%,#6f6aa0);color:#fff;padding:20px;display:flex;flex-direction:column;gap:10px}
+.z.vip .kick{color:#fff;opacity:.9}
+.z.vip h3{font-size:26px;line-height:1.05}
+.z.vip p{font-size:14px}
+.amen{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.amen li{font-size:12px;font-weight:700;padding:6px 10px;border-radius:99px;background:#ffffff2e;border:1px solid #ffffff55}
+.vipbtn{background:#fff;color:var(--ink);flex:0 0 auto;align-self:flex-start}
 
 .zones{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .z{margin:0;position:relative;border-radius:12px;overflow:hidden;background:#222}
