@@ -12,7 +12,7 @@ var T = {
   en: {
     "meta-title": "BAR 27 — rooftop bar with a pool on the 27th floor, Nha Trang",
     "meta-desc": "Rooftop bar on top of Majestic Premium Hotel, Nha Trang: pool, a VIP room with a sunset view, cocktails and shisha. Daily 16:00–02:00. Book a table online.",
-    "a-sky": "Evening sky over Nha Trang bay from the Bar 27 rooftop", "a-video": "Video: walking into the Majestic hotel, the lift to the 27th floor and Bar 27", "a-corona": "Corona with lime on the Bar 27 bar counter",
+    "a-video": "Video: walking into the Majestic hotel, the lift to the 27th floor and Bar 27", "a-corona": "Corona with lime on the Bar 27 bar counter",
     h1: "Pool, shisha and sunset on the 27th floor", sub: "Rooftop bar at Majestic Premium Hotel · Trần Phú · daily 16:00–02:00",
     book: "Book a table", seemenu: "Menu", f1: "floor, bay view", f2: "on Google Maps", f3: "open until",
     "tl-k": "Rooftop evening", "tl-h": "One evening at Bar 27",
@@ -51,7 +51,7 @@ var T = {
   vi: {
     "meta-title": "BAR 27 — rooftop bar có hồ bơi tầng 27, Nha Trang",
     "meta-desc": "Rooftop bar trên sân thượng khách sạn Majestic Premium, Nha Trang: hồ bơi, phòng VIP ngắm hoàng hôn, cocktail và shisha. Mở cửa 16:00–02:00 mỗi ngày. Đặt bàn online.",
-    "a-sky": "Bầu trời chiều trên vịnh Nha Trang từ sân thượng Bar 27", "a-video": "Video: bước vào khách sạn Majestic, thang máy lên tầng 27 và Bar 27", "a-corona": "Bia Corona với chanh trên quầy bar Bar 27",
+    "a-video": "Video: bước vào khách sạn Majestic, thang máy lên tầng 27 và Bar 27", "a-corona": "Bia Corona với chanh trên quầy bar Bar 27",
     h1: "Hồ bơi, shisha và hoàng hôn ở tầng 27", sub: "Rooftop bar khách sạn Majestic Premium · Trần Phú · mở cửa 16:00–02:00 mỗi ngày",
     book: "Đặt bàn", seemenu: "Menu", f1: "tầng, view vịnh", f2: "trên Google Maps", f3: "mở cửa đến",
     "tl-k": "Buổi tối trên sân thượng", "tl-h": "Một buổi tối ở Bar 27",
