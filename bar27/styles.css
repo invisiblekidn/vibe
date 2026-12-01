@@ -10,6 +10,8 @@
   --body:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;
   color-scheme:dark;
   --gold-ink:#1a120d;
+  --cta:#E0287F;
+  --cta-ink:#ffffff;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:64px;-webkit-text-size-adjust:100%}
@@ -41,7 +43,7 @@ header.top{position:sticky;top:0;z-index:5;background:#1f1611ee;-webkit-backdrop
 .hero .sub{font-size:13px;font-weight:600}
 .cta{display:flex;gap:10px;padding-block:16px;flex-wrap:wrap}
 .btn{flex:1 1 140px;display:inline-flex;justify-content:center;align-items:center;gap:8px;font:800 14px var(--body);padding:14px 16px;border-radius:6px;text-decoration:none;border:0;cursor:pointer;text-align:center}
-.btn.main{background:var(--copper);color:var(--gold-ink)}
+.btn.main{background:var(--cta);color:var(--cta-ink)}
 .btn.alt{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
 .btn.ch{background:var(--pool);color:#fff}
 .facts{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border-block:1px solid var(--line)}
@@ -55,7 +57,7 @@ section{display:flex;flex-direction:column;gap:16px;padding-block:36px 8px}
 
 .tl{display:flex;flex-direction:column;gap:18px}
 .step{display:grid;grid-template-columns:64px 1fr;gap:14px;align-items:start}
-.time{font-family:var(--display);font-size:22px;font-weight:600;color:var(--copper);padding-top:2px}
+.time{font-family:var(--display);font-size:22px;font-weight:600;color:var(--cta);padding-top:2px}
 .step .body{display:flex;flex-direction:column;gap:8px;min-width:0}
 .step img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:10px}
 .step h3{font-size:19px}
@@ -72,7 +74,7 @@ section{display:flex;flex-direction:column;gap:16px;padding-block:36px 8px}
 .z.vip p{font-size:14px}
 .amen{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
 .amen li{font-size:12px;font-weight:700;padding:6px 10px;border-radius:99px;background:#d6a65c1f;border:1px solid #d6a65c55;color:var(--ink)}
-.vipbtn{background:var(--copper);color:var(--gold-ink);flex:0 0 auto;align-self:flex-start}
+.vipbtn{background:var(--cta);color:var(--cta-ink);flex:0 0 auto;align-self:flex-start}
 
 .zones{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .z{margin:0;position:relative;border-radius:12px;overflow:hidden;background:#222}
