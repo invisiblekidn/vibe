@@ -60,6 +60,7 @@ section{display:flex;flex-direction:column;gap:16px;padding-block:36px 8px}
 .time{font-family:var(--display);font-size:22px;font-weight:600;color:var(--cta);padding-top:2px}
 .step .body{display:flex;flex-direction:column;gap:8px;min-width:0}
 .step img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:10px}
+.step video.pour{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;object-position:50% 0;border-radius:10px;background:#2b1f17}
 .step h3{font-size:19px}
 .step p{font-size:14px;color:var(--soft)}
 

@@ -238,15 +238,14 @@ var start = "ru";
 try { var q = new URLSearchParams(location.search).get("lang"); if (q && T[q]) start = q; else { var s = localStorage.getItem("b27lang"); if (s && T[s]) start = s; } } catch (e) {}
 setLang(start, false);
 
-/* Hero video: still poster for reduced motion; retry play if autoplay was blocked */
+/* Looping videos: still poster for reduced motion; retry play if autoplay was blocked */
 (function () {
-  var v = document.querySelector(".hero video");
-  if (!v) return;
-  if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    v.removeAttribute("autoplay"); v.pause(); return;
-  }
-  var p = v.play && v.play();
-  if (p && p.catch) p.catch(function () {
-    document.addEventListener("touchstart", function () { v.play(); }, { once: true, passive: true });
+  var still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  Array.prototype.forEach.call(document.querySelectorAll("video[autoplay]"), function (v) {
+    if (still) { v.removeAttribute("autoplay"); v.pause(); return; }
+    var p = v.play && v.play();
+    if (p && p.catch) p.catch(function () {
+      document.addEventListener("touchstart", function () { v.play(); }, { once: true, passive: true });
+    });
   });
 })();
