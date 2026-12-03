@@ -248,4 +248,13 @@ setLang(start, false);
       document.addEventListener("touchstart", function () { v.play(); }, { once: true, passive: true });
     });
   });
+  /* Timeline videos: fetch and play only when scrolled near */
+  var lazy = document.querySelectorAll("video[data-src]");
+  if (still || !lazy.length) return;
+  var start = function (v) { v.src = v.dataset.src; v.removeAttribute("data-src"); v.play && v.play().catch(function () {}); };
+  if (!("IntersectionObserver" in window)) { Array.prototype.forEach.call(lazy, start); return; }
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) { if (e.isIntersecting) { io.unobserve(e.target); start(e.target); } });
+  }, { rootMargin: "300px 0px" });
+  Array.prototype.forEach.call(lazy, function (v) { io.observe(v); });
 })();
