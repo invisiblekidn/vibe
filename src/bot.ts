@@ -24,7 +24,8 @@ import {
   waiterCallText,
   type InlineButton,
 } from './lib/telegram';
-import { orderWithItems, transition } from './orders';
+import { orderEvents, orderWithItems, transition } from './orders';
+import { buildTimeline, timelineHtml } from './lib/timeline';
 import { tableTitle } from './lib/tables';
 import { billAction, billTotal, closeCall } from './tables';
 import { onQuickCallback, onQuickPhone, quickEntry, welcomeRows } from './quick';
@@ -137,7 +138,8 @@ function orderUrl(base: string, token: string) {
 async function syncStaffCard(env: TgEnv, o: any, day: string, lastActor?: string, askCancel = false) {
   const chat = staffChat(env);
   if (!chat) return;
-  const text = staffOrderText(o, day, lastActor);
+  const steps = buildTimeline(o, await orderEvents(env.DB, o.id), await tzOffset(env));
+  const text = staffOrderText(o, day, lastActor, timelineHtml(steps, escHtml));
   const reply_markup = kb(staffButtons(o, askCancel));
   if (o.staff_msg_id) {
     await tg(env, 'editMessageText', { chat_id: chat, message_id: o.staff_msg_id, text, parse_mode: 'HTML', reply_markup });
@@ -150,13 +152,6 @@ async function syncStaffCard(env: TgEnv, o: any, day: string, lastActor?: string
   }
 }
 
-const ACTOR_NOTE: Record<string, string> = {
-  payment_confirmed: 'подтвердил(а) оплату',
-  cooking_started: 'начал(а) готовить',
-  ready: 'отметил(а) «готово»',
-  completed: 'выдал(а) заказ',
-  cancelled: 'отменил(а) заказ',
-};
 
 /** Сообщить гостю и сотрудникам о событии заказа. Ошибки Telegram не мешают заказу. */
 export async function notifyOrderEvent(env: TgEnv, orderId: number, event: string, actor: string, baseUrl: string) {
@@ -164,10 +159,9 @@ export async function notifyOrderEvent(env: TgEnv, orderId: number, event: strin
   const o = await orderWithItems(env.DB, orderId);
   if (!o) return;
   const day = await today(env);
-  const who = actor.startsWith('staff:') ? actor.slice(6) : actor === 'guest' ? 'Гость' : '';
-  const note = ACTOR_NOTE[event] && who ? `${who} ${ACTOR_NOTE[event]}` : undefined;
-
-  await syncStaffCard(env, o, day, note);
+  // Кто и когда — в блоке «Шаги заказа» внизу карточки.
+  await syncStaffCard(env, o, day);
+  if (event === 'accepted') return; // гостю уже пришло «Заказ принят» при оформлении
   const alert = staffAlertText(event, o);
   if (alert && staffChat(env)) {
     await tg(env, 'sendMessage', {

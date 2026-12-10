@@ -4,16 +4,35 @@ import { deliverySettings, indexMenu, loadMenu, soldOutOn, type Location } from 
 import { apartmentText, quoteDelivery, type Apartment } from './lib/delivery';
 import { OrderError, priceCart, type CartItemInput } from './lib/pricing';
 import { checkSlot, type OrderType } from './lib/time';
+import type { OrderEvent } from './lib/timeline';
 
 export type TransitionResult = { ok: true; changed: boolean; event: string; order: any } | { ok: false; error: string };
 
 export async function transition(db: D1Database, o: any, action: Action, actor: string): Promise<TransitionResult> {
   const t = applyAction(o as OrderState, action);
   if (!t.ok) return { ok: false, error: t.reason };
-  if (t.event === 'noop') return { ok: true, changed: false, event: 'noop', order: o };
   const now = new Date().toISOString();
+  // «Принят»: первое действие сотрудника с заказом. Если сразу нажали «Деньги пришли», «Готовить» и т. п.,
+  // заказ считается принятым в ту же минуту — время реакции видно всегда.
+  const staff = actor.startsWith('staff:');
+  const acceptStmts =
+    staff && !o.accepted_at
+      ? [
+          db.prepare('UPDATE orders SET accepted_at = ? WHERE id = ? AND accepted_at IS NULL').bind(now, o.id),
+          db.prepare(`INSERT INTO order_events (order_id, at, actor, kind) SELECT ?, ?, ?, 'accepted' WHERE changes() = 1`).bind(o.id, now, actor),
+        ]
+      : [];
+  if (t.event === 'accepted') {
+    if (!acceptStmts.length) return { ok: true, changed: false, event: 'noop', order: o };
+    const r = await db.batch(acceptStmts);
+    if ((r[0].meta.changes ?? 0) === 0) return { ok: true, changed: false, event: 'noop', order: o };
+    const fresh = await db.prepare('SELECT * FROM orders WHERE id = ?').bind(o.id).first<any>();
+    return { ok: true, changed: true, event: 'accepted', order: fresh };
+  }
+  if (t.event === 'noop') return { ok: true, changed: false, event: 'noop', order: o };
   // Обновляем, только если статусы не изменились с момента чтения (два одновременных нажатия = одно действие).
   const res = await db.batch([
+    ...acceptStmts,
     db
       .prepare(
         `UPDATE orders SET status = ?, payment_status = ?, updated_at = ?,
@@ -23,9 +42,14 @@ export async function transition(db: D1Database, o: any, action: Action, actor: 
       .bind(t.next.status, t.next.payment_status, now, t.event, now, o.id, o.status, o.payment_status),
     db.prepare(`INSERT INTO order_events (order_id, at, actor, kind) SELECT ?, ?, ?, ? WHERE changes() = 1`).bind(o.id, now, actor, t.event),
   ]);
-  if ((res[0].meta.changes ?? 0) === 0) return { ok: false, error: 'CHANGED_MEANWHILE' };
+  if ((res[acceptStmts.length].meta.changes ?? 0) === 0) return { ok: false, error: 'CHANGED_MEANWHILE' };
   const fresh = await db.prepare('SELECT * FROM orders WHERE id = ?').bind(o.id).first<any>();
   return { ok: true, changed: true, event: t.event, order: fresh };
+}
+
+/** Журнал заказа для шагов со временем. */
+export async function orderEvents(db: D1Database, id: number): Promise<OrderEvent[]> {
+  return (await db.prepare('SELECT at, actor, kind FROM order_events WHERE order_id = ? ORDER BY id').bind(id).all<OrderEvent>()).results;
 }
 
 export async function orderWithItems(db: D1Database, id: number) {

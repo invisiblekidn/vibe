@@ -33,7 +33,8 @@ describe('наличные при получении', () => {
     expect(txt).toContain('<b>188 000 ₫</b> · 💵 наличными');
     expect(txt).toContain('Оплата: 💵 наличными курьеру при получении');
     expect(txt).not.toContain('ждёт оплаты');
-    expect(staffButtons(o)[0].map((b) => b.text)).toEqual(['👩‍🍳 Готовить']);
+    expect(staffButtons(o)[0].map((b) => b.text)).toEqual(['✋ Принять', '👩‍🍳 Готовить']);
+    expect(staffButtons({ ...o, accepted_at: '2026-12-10T07:00:00Z' })[0].map((b) => b.text)).toEqual(['👩‍🍳 Готовить']);
     expect(staffButtons({ ...o, status: 'ready' })[0].map((b) => b.text)).toEqual(['✔️ Доставлен, 💵 деньги получены']);
     expect(staffOrderText({ ...o, status: 'completed', payment_status: 'confirmed' }, '2026-12-10')).toContain('Оплата: ✅ наличные получены');
   });
