@@ -3,7 +3,7 @@ import { getCookie, setCookie, deleteCookie } from 'hono/cookie';
 import { deliverySettings, getLocation, indexMenu, loadMenu, localizeItems, setStop, soldOutOn, stopEntries, takenSlots } from './db';
 import { OrderError, priceCart, type CartItemInput } from './lib/pricing';
 import { checkSlot, orderableDays, slotsForDay, toLocal, type OrderType } from './lib/time';
-import { guestStatus, type Action, type OrderState } from './lib/status';
+import { CASH_MAX, guestStatus, type Action, type OrderState } from './lib/status';
 import { SESSION_COOKIE, makeSession, pinMatches, readSession } from './auth';
 import { escHtml, fmtVnd as fmtVndPlain, verifyInitData } from './lib/telegram';
 import { handleUpdate, notifyBillEvent, notifyDeliveryPhoto, notifyOrderEvent, notifyTableCall, tg, type TgEnv } from './bot';
@@ -131,6 +131,8 @@ app.get('/api/menu', async (c) => {
       orderTypes: enabledTypes(loc),
       // Тариф доставки: сайт заранее показывает цену, сервер при оформлении считает её сам по тем же правилам.
       delivery: enabledTypes(loc).includes('delivery') ? publicDelivery(loc) : null,
+      // Наличные при получении — до этой суммы; больше — только предоплата по QR. Сервер проверяет сам.
+      cashMax: CASH_MAX,
     },
     today,
     soldOutToday: [...soldOut],
@@ -175,6 +177,8 @@ interface CreateOrderBody {
   tgInitData?: string;
   /** Доставка по зданию «Наполеон»: этаж и квартира. */
   delivery?: { floor?: number | string; apt?: string };
+  /** 'cash' — наличными при получении (до 500 000 ₫), иначе предоплата по QR. */
+  payment?: string;
 }
 
 const cleanText = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
@@ -220,6 +224,7 @@ app.post('/api/orders', async (c) => {
     tgUserId,
     source: null,
     delivery: body.type === 'delivery' ? cleanApartment(body.delivery) : null,
+    payment: body.payment === 'cash' ? 'cash' : 'qr',
   });
   if (r.duplicate) return c.json({ number: r.id, token: r.token, total: r.total, duplicate: true });
   notifyLater(c, r.id, 'created', 'guest');

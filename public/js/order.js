@@ -13,8 +13,13 @@ const STEPS = ['awaiting_payment', 'payment_checking', 'confirmed', 'cooking', '
 
 function render() {
   const o = order;
-  const idx = STEPS.findIndex((s) => s.id === o.status);
-  const unpaid = o.paymentStatus === 'unpaid' && o.status !== 'cancelled';
+  const cash = o.paymentMethod === 'cash';
+  // Наличные при получении: шагов оплаты по QR нет, «Заказ принят» вместо «Оплата подтверждена».
+  const steps = cash ? STEPS.filter((s) => s.id !== 'awaiting_payment' && s.id !== 'payment_checking')
+    .map((s) => (s.id === 'confirmed' ? { ...s, title: t('step_confirmed_cash'), sub: t('step_confirmed_cash_sub') } : s)) : STEPS;
+  const idx = steps.findIndex((s) => s.id === o.status);
+  const unpaid = !cash && o.paymentStatus === 'unpaid' && o.status !== 'cancelled';
+  const cashDue = cash && o.paymentStatus === 'unpaid' && o.status !== 'cancelled';
   const readyText = o.type === 'visit' ? t('readyVisit') : o.type === 'delivery' ? t('readyDelivery') : t('readyPickup');
   const stepTitle = (s) => (o.type === 'delivery' && I18N['step_' + s.id + '_delivery'] ? t('step_' + s.id + '_delivery') : s.title);
   root.innerHTML = `
@@ -42,10 +47,16 @@ function render() {
       <p class="muted" style="margin:0;font-size:13px">${esc(t('iPaidHint'))}</p>
     </div>` : ''}
 
+    ${cashDue ? `<div class="card payblock">
+      <span class="muted">${esc(t('cashToPay'))}</span>
+      <span class="sum">💵 ${fmt(o.total)}</span>
+      <p class="hint" style="margin:0">${esc(t('cashToPay_' + o.type))}</p>
+    </div>` : ''}
+
     ${o.status === 'payment_checking' ? `<p class="alert warn" style="margin:0">${esc(t('reported', { sum: fmt(o.total) }))}</p>` : ''}
     ${o.status === 'ready' ? `<p class="alert ok" style="margin:0">${esc(o.type === 'delivery' ? readyText + '.' : t('sayNumber', { x: readyText, n: o.number }))}</p>` : ''}
 
-    ${o.status !== 'cancelled' ? `<div class="card steps">${STEPS.map((s, i) => {
+    ${o.status !== 'cancelled' ? `<div class="card steps">${steps.map((s, i) => {
       const cls = i < idx ? 'done' : i === idx ? 'now' : 'next';
       const sub = s.id === 'ready' ? readyText : s.sub;
       return `<div class="st ${o.status === 'completed' && i === idx ? 'done' : cls}"><i></i><div>${stepTitle(s)}${i === idx && sub ? `<small>${esc(sub)}</small>` : ''}</div></div>`;

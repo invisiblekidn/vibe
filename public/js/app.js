@@ -19,6 +19,7 @@ const state = {
   slotsData: null,
   guest: load('vibe_guest', { name: '', phone: '' }),
   comment: '',
+  payment: 'qr', // qr — предоплата по QR, cash — наличными при получении (до cashMax)
 };
 
 function load(k, d) {
@@ -595,12 +596,13 @@ function renderCart() {
         : `<p class="muted">${esc(t('slotsLoading'))}</p>`
     }</div>
 
+    ${payHtml(subtotal + (delivery ? dlvConf()?.fee || 0 : 0))}
+
     <h3 style="font-size:16px">${esc(t('contacts'))}</h3>
     <div class="field"><label for="g-name">${esc(t('name'))}</label><input id="g-name" autocomplete="name" value="${esc(state.guest.name)}" maxlength="60"></div>
     <div class="field"><label for="g-phone">${esc(t(state.type === 'delivery' ? 'phoneOpt' : 'phone'))}</label><input id="g-phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+84 …" value="${esc(state.guest.phone)}" maxlength="20"></div>
     ${state.type === 'delivery' && !TGW ? `<p class="muted" style="margin:-4px 0 0;font-size:13px">${esc(t('phoneOptHint'))}</p>` : ''}
-    <div class="field"><label for="g-comment">${esc(t('comment'))}</label><textarea id="g-comment" maxlength="300" placeholder="${esc(t('commentPh'))}">${esc(state.comment)}</textarea></div>
-    <p class="hint" style="margin:0">${esc(t('payHint'))}</p>
+    <div class="field"><label for="g-comment">${esc(t('comment'))}</label><textarea id="g-comment" maxlength="300" placeholder="${esc(t(state.payment === 'cash' ? 'commentPhCash' : 'commentPh'))}">${esc(state.comment)}</textarea></div>
     ${problems.map((p) => `<p class="alert warn" style="margin:0">${esc(p)}</p>`).join('')}
     <p class="alert" id="cart-err" hidden style="margin:0"></p>`;
 
@@ -623,6 +625,8 @@ function renderCart() {
       if (!state.cart.length) return dlg.close();
       return renderCart();
     }
+    const pay = e.target.closest('[data-pay]');
+    if (pay && !pay.disabled && pay.dataset.pay !== state.payment) { state.payment = pay.dataset.pay; sessionStorage.removeItem('vibe_idem'); return renderCart(); }
     const t = e.target.closest('[data-type]');
     if (t && t.dataset.type !== state.type) { state.type = t.dataset.type; state.slot = null; return loadSlots(); }
     const d = e.target.closest('[data-day]');
@@ -635,6 +639,26 @@ function renderCart() {
     if (e.target.id === 'g-phone') state.guest.phone = e.target.value;
     if (e.target.id === 'g-comment') state.comment = e.target.value;
   };
+}
+
+/** Наличные при получении — до cashMax (500 000 ₫) вместе с доставкой. Больше — только предоплата по QR. */
+function cashAllowed(total) {
+  const max = state.menu.location.cashMax;
+  return typeof max === 'number' && total <= max;
+}
+
+/** Выбор оплаты в корзине: QR сейчас или наличными при получении. Окончательно проверяет сервер. */
+function payHtml(total) {
+  const cashOk = cashAllowed(total);
+  if (!cashOk && state.payment === 'cash') state.payment = 'qr';
+  const hint = state.payment === 'cash' ? t('payCashHint_' + state.type) : t('payHint');
+  return `<h3 style="font-size:16px">${esc(t('payHow'))}</h3>
+    <div class="seg">
+      <button type="button" data-pay="qr" aria-pressed="${state.payment === 'qr'}">${esc(t('payQr'))}</button>
+      <button type="button" data-pay="cash" aria-pressed="${state.payment === 'cash'}" ${cashOk ? '' : 'disabled'}>${esc(t('payCash'))}</button>
+    </div>
+    <p class="hint" style="margin:0">${esc(hint)}</p>
+    ${cashOk ? '' : `<p class="muted" style="margin:0;font-size:13.5px">${esc(t('payCashOver', { max: fmt(state.menu.location.cashMax) }))}</p>`}`;
 }
 
 async function loadSlots() {
@@ -697,6 +721,7 @@ async function submit() {
         lang: LANG,
         tgInitData: TGW ? TGW.initData : undefined,
         delivery: state.type === 'delivery' ? dlvPayload() : undefined,
+        payment: state.payment,
       },
     });
     state.cart = [];
@@ -715,6 +740,8 @@ async function submit() {
     if (e.code === 'DELIVERY_OFF') { await refreshMenuData(); state.type = 'pickup'; state.slot = null; await loadSlots(); }
     const data = { ...e.data };
     if (typeof data.min === 'number') data.min = fmt(data.min);
+    if (typeof data.max === 'number') data.max = fmt(data.max);
+    if (e.code === 'CASH_LIMIT') { state.payment = 'qr'; renderCart(); }
     showErr(errText(e.code, data) || t('genericErr'));
     if (e.code === 'SLOT_FULL' || e.code === 'SLOT_TOO_SOON' || e.code === 'DISH_SOLD_OUT') {
       state.slot = e.code === 'DISH_SOLD_OUT' ? state.slot : null;

@@ -1,5 +1,5 @@
 // Смена статуса заказа — общая для сайта, панели сотрудника и кнопок в Telegram.
-import { applyAction, type Action, type OrderState } from './lib/status';
+import { applyAction, CASH_MAX, type Action, type OrderState } from './lib/status';
 import { deliverySettings, indexMenu, loadMenu, soldOutOn, type Location } from './db';
 import { apartmentText, quoteDelivery, type Apartment } from './lib/delivery';
 import { OrderError, priceCart, type CartItemInput } from './lib/pricing';
@@ -63,6 +63,8 @@ export interface NewOrder {
   source: string | null;
   /** Только для доставки. */
   delivery?: DeliveryInput | null;
+  /** 'qr' — предоплата по QR (по умолчанию), 'cash' — наличными при получении (до CASH_MAX). */
+  payment?: 'qr' | 'cash';
 }
 
 export type CreatedOrder = { id: number; token: string; total: number; duplicate: boolean };
@@ -96,6 +98,8 @@ export async function createOrder(db: D1Database, loc: Location, n: NewOrder, no
   const q = n.type === 'delivery' ? quoteDelivery(deliverySettings(loc), n.delivery ?? null, subtotal) : null;
   const fee = q ? q.fee : 0;
   const total = subtotal + fee;
+  const payment = n.payment === 'cash' ? 'cash' : 'qr';
+  if (payment === 'cash' && total > CASH_MAX) throw new OrderError('CASH_LIMIT', { max: CASH_MAX });
   const d = n.type === 'delivery' ? n.delivery! : null;
   const channel = n.tgUserId ? 'telegram' : 'site';
 
@@ -106,11 +110,11 @@ export async function createOrder(db: D1Database, loc: Location, n: NewOrder, no
       `INSERT INTO orders (public_token, idempotency_key, location_id, channel, type, slot, status, payment_method, payment_status,
          subtotal, delivery_fee, total, guest_name, guest_phone, comment, lang, created_at, updated_at, tg_user_id, source,
          delivery_address, delivery_lat, delivery_lng, delivery_km)
-       SELECT ?, ?, ?, ?, ?, ?, 'new', 'qr', 'unpaid', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+       SELECT ?, ?, ?, ?, ?, ?, 'new', ?, 'unpaid', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
        WHERE (SELECT COUNT(*) FROM orders WHERE location_id = ? AND slot = ? AND status != 'cancelled') < ?`,
     )
     .bind(
-      token, n.key, loc.id, channel, n.type, n.slot, subtotal, fee, total, n.name, n.phone, n.comment, n.lang, now, now, n.tgUserId, n.source,
+      token, n.key, loc.id, channel, n.type, n.slot, payment, subtotal, fee, total, n.name, n.phone, n.comment, n.lang, now, now, n.tgUserId, n.source,
       d ? apartmentText(d) : null, null, null, null,
       loc.id, n.slot, loc.slot_capacity,
     );
