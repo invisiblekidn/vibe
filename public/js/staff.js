@@ -38,7 +38,20 @@ const TABLE_KITCHEN = { new: 'Ждёт, примите', cooking: 'Готови�
 // Доставка: «Готово» = отдали курьеру (гость видит «Курьер в пути»), «Выдан» = доставлен.
 const DELIVERY_ACTION_LABEL = { ...ACTION_LABEL, mark_ready: '🛵 Отдать курьеру', complete: '✔️ Доставлен' };
 const DELIVERY_KITCHEN = { ...KITCHEN, ready: 'У курьера, в пути', completed: 'Доставлен' };
-const actionLabel = (o, a) => (o.type === 'table' ? TABLE_ACTION_LABEL[a] : o.type === 'delivery' ? DELIVERY_ACTION_LABEL[a] : ACTION_LABEL[a]);
+const actionLabel = (o, a) => {
+  // Наличные при получении: «Доставлен / Выдан» сразу отмечает, что деньги получены.
+  if (a === 'complete' && o.paymentMethod === 'cash' && o.paymentStatus === 'unpaid') return o.type === 'delivery' ? '✔️ Доставлен, 💵 деньги получены' : '✔️ Выдан, 💵 деньги получены';
+  return o.type === 'table' ? TABLE_ACTION_LABEL[a] : o.type === 'delivery' ? DELIVERY_ACTION_LABEL[a] : ACTION_LABEL[a];
+};
+/** Пометка оплаты на карточке заказа. */
+function payPill(o) {
+  if (o.type === 'table') return ['mute', 'Оплата по счёту стола'];
+  if (o.paymentMethod === 'cash') {
+    if (o.paymentStatus === 'confirmed') return ['ok', '💵 Наличные получены'];
+    return ['warn', o.type === 'delivery' ? '💵 Наличными курьеру при получении' : '💵 Наличными при получении'];
+  }
+  return PAY[o.paymentStatus];
+}
 const kitchenLabel = (o) => (o.type === 'table' ? TABLE_KITCHEN : o.type === 'delivery' ? DELIVERY_KITCHEN : KITCHEN)[o.status];
 const kmStr = (km) => String(km).replace('.', ',');
 
@@ -129,7 +142,7 @@ function render(flash = '') {
 
 function orderCard(o, compact = false) {
   const isTable = o.type === 'table';
-  const [pc, pt] = isTable ? ['mute', 'Оплата по счёту стола'] : PAY[o.paymentStatus];
+  const [pc, pt] = payPill(o);
   const waited = o.paymentStatus === 'reported' ? minutesSince(o.paymentReportedAt) : 0;
   const kitchenOnly = filter === 'kitchen';
   return `<article class="card ord${(!isTable && o.paymentStatus === 'reported') || (isTable && o.status === 'new') ? ' attn' : ''}">
@@ -138,7 +151,7 @@ function orderCard(o, compact = false) {
     ${!isTable && o.paymentStatus === 'reported' ? `<p class="hint" style="margin:0">Гость нажал «Я оплатил» ${waited} мин назад. Подтверждайте, только когда увидите <b>${fmt(o.total)}</b> в банке (в комментарии должен быть № ${o.id}).${waited >= 30 ? ' <b>Прошло 30 минут: свяжитесь с гостем.</b>' : ''}</p>` : ''}
     ${kitchenOnly ? '' : deliveryBlock(o)}
     <ul>${o.items.map((i) => `<li>${i.qty} × ${esc(i.name)}${i.options.length ? ` <span class="muted">(${esc(i.options.join(', '))})</span>` : ''}</li>`).join('')}</ul>
-    ${kitchenOnly || compact ? '' : `<div class="line tot" style="margin:0"><span>Сумма</span><span>${fmt(o.total)}</span></div>`}
+    ${kitchenOnly || compact ? '' : `<div class="line tot" style="margin:0"><span>${o.paymentMethod === 'cash' && o.paymentStatus === 'unpaid' ? '💵 Взять наличными' : 'Сумма'}</span><span>${fmt(o.total)}</span></div>`}
     ${isTable ? (o.comment ? `<div class="muted" style="font-size:14px">«${esc(o.comment)}»</div>` : '') : `<div class="muted" style="font-size:14px">${esc(o.guestName)} · ${o.guestPhone ? `<a href="tel:${esc(o.guestPhone)}">${esc(o.guestPhone)}</a>` : `<i>без телефона${o.inTelegram ? ', пишите в чате бота' : ', гость не в Telegram'}</i>`}${o.comment ? `<br>«${esc(o.comment)}»` : ''}</div>`}
     <div class="acts">${actionsFor(o).filter((a) => !kitchenOnly || a === 'mark_ready').map((a) => `<button class="btn small${a === 'cancel' ? ' ghost' : ''}" data-id="${o.id}" data-a="${a}">${actionLabel(o, a)}</button>`).join('')}</div>
   </article>`;

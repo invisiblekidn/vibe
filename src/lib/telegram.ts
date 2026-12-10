@@ -169,6 +169,15 @@ const KITCHEN_LINE: Record<string, string> = {
   cancelled: '✖️ отменён',
 };
 
+/** Строка «Оплата: …». Наличные при получении — без «ждёт оплаты», чтобы не путать с QR. */
+function payLine(o: Pick<OrderForText, 'type' | 'payment_method' | 'payment_status'>): string {
+  if (o.payment_method === 'cash') {
+    if (o.payment_status === 'confirmed') return '✅ наличные получены';
+    return o.type === 'delivery' ? '💵 наличными курьеру при получении' : o.type === 'visit' ? '💵 наличными на месте' : '💵 наличными при получении';
+  }
+  return PAY_LINE[o.payment_status] || o.payment_status;
+}
+
 /** Сообщение о заказе в группе сотрудников (HTML-разметка Telegram). */
 const CHANNEL: Record<string, string> = { telegram: 'Telegram', site: 'Сайт', table: 'QR на столе' };
 
@@ -199,11 +208,11 @@ export function staffOrderText(o: OrderForText, today?: string, lastActor?: stri
     isTable ? `🍽 <b>${escHtml(orderTableTitle(o))}</b>` : `${TYPE[o.type] || o.type} · ${slotText(o.slot, today)}`,
     items,
     ...(o.type === 'delivery' ? deliveryLines(o) : []),
-    `<b>${fmtVnd(o.total)}</b> · ${isTable ? 'по счёту в конце' : 'QR'}`,
+    `<b>${fmtVnd(o.total)}</b> · ${isTable ? 'по счёту в конце' : o.payment_method === 'cash' ? '💵 наличными' : 'QR'}`,
     isTable ? '' : `${escHtml(o.guest_name)} · ${o.guest_phone ? escHtml(o.guest_phone) : `<i>без телефона${o.tg_user_id ? ', пишите в чате бота' : ', гость не в Telegram'}</i>`}`,
     o.comment ? `«${escHtml(o.comment)}»` : '',
     '',
-    isTable ? '' : `Оплата: ${PAY_LINE[o.payment_status] || o.payment_status}`,
+    isTable ? '' : `Оплата: ${payLine(o)}`,
     `Кухня: ${isTable && o.status === 'new' ? '⏳ ждёт, когда администратор примет' : isTable && o.status === 'completed' ? '✔️ подан' : KITCHEN_LINE[o.status] || o.status}`,
     lastActor ? `<i>${escHtml(lastActor)}</i>` : '',
   ]
@@ -234,7 +243,8 @@ export function staffButtons(o: { id: number; type?: string; status: string; pay
   if (o.status === 'new' && (o.payment_method !== 'qr' || o.payment_status === 'confirmed')) row.push(b(table ? '✅ Принять' : '👩‍🍳 Готовить', 'sc'));
   const delivery = o.type === 'delivery';
   if (o.status === 'cooking') row.push(b(delivery ? '🛵 Отдать курьеру' : '🍽 Готово', 'mr'));
-  if (o.status === 'ready') row.push(b(table ? '✔️ Подано' : delivery ? '✔️ Доставлен' : '✔️ Выдан', 'cm'));
+  const cashDue = o.payment_method === 'cash' && o.payment_status === 'unpaid';
+  if (o.status === 'ready') row.push(b(table ? '✔️ Подано' : `${delivery ? '✔️ Доставлен' : '✔️ Выдан'}${cashDue ? ', 💵 деньги получены' : ''}`, 'cm'));
   return [row, [b('Отменить', 'cx?')]].filter((r) => r.length);
 }
 

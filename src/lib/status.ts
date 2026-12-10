@@ -37,8 +37,11 @@ export function guestStatus(o: OrderState): GuestStatus {
 export function kitchenMayStart(o: OrderState): boolean {
   if (o.status !== 'new') return false;
   if (o.payment_method === 'qr') return o.payment_status === 'confirmed';
-  return true; // стол (bill): админ принял — кухня готовит сразу; наличные и оплата на месте — этап 3
+  return true; // стол (bill) и наличные при получении: сотрудник нажал «Готовить» — кухня готовит сразу
 }
+
+/** Наличные при получении — до этой суммы заказа включительно (правило Aleks). Больше — только предоплата по QR. */
+export const CASH_MAX = 500_000;
 
 export type Action = 'report_payment' | 'confirm_payment' | 'start_cooking' | 'mark_ready' | 'complete' | 'cancel';
 
@@ -68,6 +71,9 @@ export function applyAction(o: OrderState, action: Action): Transition {
     case 'complete':
       if (o.status === 'completed') return { ok: true, next: o, event: 'noop' };
       if (o.status !== 'ready') return { ok: false, reason: 'NOT_READY' };
+      // Наличные: «Доставлен / Выдан» означает и «деньги получены» — одно нажатие курьера или кассира.
+      if (o.payment_method === 'cash' && o.payment_status === 'unpaid')
+        return { ok: true, next: { ...o, status: 'completed', payment_status: 'confirmed' }, event: 'completed' };
       return { ok: true, next: { ...o, status: 'completed' }, event: 'completed' };
     case 'cancel':
       if (o.status === 'cancelled') return { ok: true, next: o, event: 'noop' };

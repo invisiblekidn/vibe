@@ -25,6 +25,7 @@ const L: Record<Lang, any> = {
       completed: 'Приятного аппетита! Будем рады видеть вас снова',
     },
     cx: ['Заказ отменён', 'Если это ошибка, напишите сюда, мы ответим'],
+    cash: { pickup: 'Оплата наличными при получении', visit: 'Оплата наличными на месте', delivery: 'Оплата наличными курьеру' },
     order: 'Заказ', total: 'Итого', paid: 'Я оплатил', sending: 'Отправляем…', err: 'Не отправилось, попробуйте ещё раз', upd: 'обновлено', more: 'и ещё {n}',
   },
   vi: {
@@ -40,6 +41,7 @@ const L: Record<Lang, any> = {
       completed: 'Chúc bạn ngon miệng! Mong được đón bạn lần sau',
     },
     cx: ['Đơn đã bị hủy', 'Nếu có nhầm lẫn, hãy nhắn vào đây'],
+    cash: { pickup: 'Thanh toán tiền mặt khi nhận', visit: 'Thanh toán tiền mặt tại nhà hàng', delivery: 'Thanh toán tiền mặt cho shipper' },
     order: 'Đơn', total: 'Tổng', paid: 'Tôi đã thanh toán', sending: 'Đang gửi…', err: 'Chưa gửi được, thử lại nhé', upd: 'cập nhật', more: 'và {n} món khác',
   },
   en: {
@@ -55,6 +57,7 @@ const L: Record<Lang, any> = {
       completed: 'Enjoy your meal! We hope to see you again',
     },
     cx: ['Order cancelled', 'If this is a mistake, write here and we will reply'],
+    cash: { pickup: 'Cash payment on pickup', visit: 'Cash payment at the restaurant', delivery: 'Cash payment to the courier' },
     order: 'Order', total: 'Total', paid: 'I have paid', sending: 'Sending…', err: 'Not sent, please try again', upd: 'updated', more: 'and {n} more',
   },
 };
@@ -142,7 +145,8 @@ export function statusCardText(o: OrderForText & OrderState & { updated_at?: str
   const shown = o.items.slice(0, 8).map((x) => `${x.qty} × ${escHtml(x.name)}`);
   const more = o.items.length - shown.length;
   const items = shown.join(', ') + (more > 0 ? ` ${t.more.replace('{n}', String(more))}` : '');
-  return [head, '', title, '', list, '', items, `${t.total}: <b>${fmtVnd(o.total)}</b>`, `<i>${t.upd} ${st.t}</i>`].join('\n');
+  const cash = o.payment_method === 'cash' && o.payment_status === 'unpaid' && !cx && !done ? `💵 ${t.cash[o.type] || t.cash.pickup}` : '';
+  return [head, '', title, '', list, '', items, `${t.total}: <b>${fmtVnd(o.total)}</b>`, cash, `<i>${t.upd} ${st.t}</i>`].filter((x, j) => j !== 8 || x).join('\n');
 }
 
 /** Кнопка «Я оплатил» под карточкой — пока заказ ждёт оплаты по QR. */
