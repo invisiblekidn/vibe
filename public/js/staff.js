@@ -16,9 +16,10 @@ const PAY = {
 };
 const KITCHEN = { new: 'Новый', cooking: 'Готовится', ready: 'Готов', completed: 'Выдан', cancelled: 'Отменён' };
 const ACTION_LABEL = {
+  accept: '✋ Принять',
   confirm_payment: 'Деньги пришли — подтвердить оплату',
   start_cooking: 'Начать готовить',
-  mark_ready: 'Готово',
+  mark_ready: '🍽 Готово, на выдачу',
   complete: 'Выдан гостю',
   cancel: 'Отменить',
 };
@@ -33,7 +34,7 @@ const ERR = {
 };
 
 // Заказ со стола: «Принять» (кухня готовит сразу), «Готово», «Подано». Оплата — по счёту стола.
-const TABLE_ACTION_LABEL = { start_cooking: 'Принять', mark_ready: 'Готово', complete: 'Подано', cancel: 'Отменить' };
+const TABLE_ACTION_LABEL = { start_cooking: 'Принять', mark_ready: '🍽 Отдать официанту', complete: 'Подано', cancel: 'Отменить' };
 const TABLE_KITCHEN = { new: 'Ждёт, примите', cooking: 'Готовится', ready: 'Готово, отнести', completed: 'Подано', cancelled: 'Отменён' };
 // Доставка: «Готово» = отдали курьеру (гость видит «Курьер в пути»), «Выдан» = доставлен.
 const DELIVERY_ACTION_LABEL = { ...ACTION_LABEL, mark_ready: '🛵 Отдать курьеру', complete: '✔️ Доставлен' };
@@ -41,6 +42,7 @@ const DELIVERY_KITCHEN = { ...KITCHEN, ready: 'У курьера, в пути', 
 const actionLabel = (o, a) => {
   // Наличные при получении: «Доставлен / Выдан» сразу отмечает, что деньги получены.
   if (a === 'complete' && o.paymentMethod === 'cash' && o.paymentStatus === 'unpaid') return o.type === 'delivery' ? '✔️ Доставлен, 💵 деньги получены' : '✔️ Выдан, 💵 деньги получены';
+  if (a === 'mark_ready' && o.type === 'visit') return '🍽 Отдать официанту';
   return o.type === 'table' ? TABLE_ACTION_LABEL[a] : o.type === 'delivery' ? DELIVERY_ACTION_LABEL[a] : ACTION_LABEL[a];
 };
 /** Пометка оплаты на карточке заказа. */
@@ -69,12 +71,28 @@ function deliveryBlock(o) {
 function actionsFor(o) {
   if (o.status === 'completed' || o.status === 'cancelled') return [];
   const a = [];
+  if (o.type !== 'table' && !o.acceptedAt && o.status === 'new') a.push('accept');
   if (o.paymentMethod === 'qr' && o.paymentStatus !== 'confirmed') a.push('confirm_payment');
   if (o.status === 'new' && (o.paymentMethod !== 'qr' || o.paymentStatus === 'confirmed')) a.push('start_cooking');
   if (o.status === 'cooking') a.push('mark_ready');
   if (o.status === 'ready') a.push('complete');
   a.push('cancel');
   return a;
+}
+
+/** Шаги заказа со временем (Нячанг) и кто нажал. Те же, что в группе сотрудников. */
+const plusText = (m) => (m < 60 ? `+${m} мин` : `+${Math.floor(m / 60)} ч ${String(m % 60).padStart(2, '0')} мин`);
+function stepsBlock(o) {
+  const steps = o.steps || [];
+  if (!steps.length) return '';
+  const a = steps.find((s) => s.kind === 'created');
+  const b = steps.find((s) => s.kind === 'completed');
+  const total = a && b ? Math.max(0, Math.round((Date.parse(b.at) - Date.parse(a.at)) / 60000)) : null;
+  return `<div class="steps">
+    <div class="steps-h">⏱ Шаги заказа</div>
+    <ol>${steps.map((s) => `<li><span class="st-i">${s.icon}</span><b class="st-t">${esc(s.time)}</b><span class="st-l">${esc(s.label)}${s.who ? ` · <span class="st-w">${esc(s.who)}</span>` : ''}</span>${s.plus !== null ? `<span class="st-p">${plusText(s.plus)}</span>` : ''}</li>`).join('')}</ol>
+    ${total !== null ? `<div class="st-tot">Всего от поступления до выдачи: <b>${plusText(total).slice(1)}</b></div>` : ''}
+  </div>`;
 }
 
 function minutesSince(isoStr) {
@@ -153,6 +171,7 @@ function orderCard(o, compact = false) {
     <ul>${o.items.map((i) => `<li>${i.qty} × ${esc(i.name)}${i.options.length ? ` <span class="muted">(${esc(i.options.join(', '))})</span>` : ''}</li>`).join('')}</ul>
     ${kitchenOnly || compact ? '' : `<div class="line tot" style="margin:0"><span>${o.paymentMethod === 'cash' && o.paymentStatus === 'unpaid' ? '💵 Взять наличными' : 'Сумма'}</span><span>${fmt(o.total)}</span></div>`}
     ${isTable ? (o.comment ? `<div class="muted" style="font-size:14px">«${esc(o.comment)}»</div>` : '') : `<div class="muted" style="font-size:14px">${esc(o.guestName)} · ${o.guestPhone ? `<a href="tel:${esc(o.guestPhone)}">${esc(o.guestPhone)}</a>` : `<i>без телефона${o.inTelegram ? ', пишите в чате бота' : ', гость не в Telegram'}</i>`}${o.comment ? `<br>«${esc(o.comment)}»` : ''}</div>`}
+    ${stepsBlock(o)}
     <div class="acts">${actionsFor(o).filter((a) => !kitchenOnly || a === 'mark_ready').map((a) => `<button class="btn small${a === 'cancel' ? ' ghost' : ''}" data-id="${o.id}" data-a="${a}">${actionLabel(o, a)}</button>`).join('')}</div>
   </article>`;
 }

@@ -32,9 +32,10 @@ describe('группа сотрудников', () => {
   });
 
   it('пока оплата не подтверждена, кнопки «Готовить» нет', () => {
-    const b = staffButtons(o).flat().map((x) => x.callback_data);
+    expect(staffButtons(o).flat().map((x) => x.callback_data)).toEqual(['o:12:ac', 'o:12:cp', 'o:12:cx?']);
+    const b = staffButtons({ ...o, accepted_at: '2026-12-10T07:00:00Z' }).flat().map((x) => x.callback_data);
     expect(b).toEqual(['o:12:cp', 'o:12:cx?']);
-    const paid = staffButtons({ ...o, payment_status: 'confirmed' }).flat().map((x) => x.callback_data);
+    const paid = staffButtons({ ...o, accepted_at: '2026-12-10T07:00:00Z', payment_status: 'confirmed' }).flat().map((x) => x.callback_data);
     expect(paid).toEqual(['o:12:sc', 'o:12:cx?']);
     expect(staffButtons({ ...o, status: 'completed' })).toEqual([]);
     expect(staffButtons(o, true).flat().map((x) => x.callback_data)).toEqual(['o:12:cx', 'o:12:back']);

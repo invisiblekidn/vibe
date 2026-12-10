@@ -4,6 +4,7 @@ import { deliverySettings, getLocation, indexMenu, loadMenu, localizeItems, setS
 import { OrderError, priceCart, type CartItemInput } from './lib/pricing';
 import { checkSlot, orderableDays, slotsForDay, toLocal, type OrderType } from './lib/time';
 import { CASH_MAX, guestStatus, type Action, type OrderState } from './lib/status';
+import { buildTimeline } from './lib/timeline';
 import { SESSION_COOKIE, makeSession, pinMatches, readSession } from './auth';
 import { escHtml, fmtVnd as fmtVndPlain, verifyInitData } from './lib/telegram';
 import { handleUpdate, notifyBillEvent, notifyDeliveryPhoto, notifyOrderEvent, notifyTableCall, tg, type TgEnv } from './bot';
@@ -383,6 +384,9 @@ app.get('/api/staff/orders', async (c) => {
   const items = ids.length
     ? await db.prepare(`SELECT * FROM order_items WHERE order_id IN (${ids.map(() => '?').join(',')}) ORDER BY id`).bind(...ids).all<any>()
     : { results: [] as any[] };
+  const events = ids.length
+    ? await db.prepare(`SELECT order_id, at, actor, kind FROM order_events WHERE order_id IN (${ids.map(() => '?').join(',')}) ORDER BY id`).bind(...ids).all<any>()
+    : { results: [] as any[] };
   return c.json({
     today,
     orders: orders.results.map((o) => ({
@@ -410,6 +414,8 @@ app.get('/api/staff/orders', async (c) => {
       inTelegram: !!o.tg_user_id,
       comment: o.comment,
       createdAt: o.created_at,
+      acceptedAt: o.accepted_at ?? null,
+      steps: buildTimeline(o, events.results.filter((e) => e.order_id === o.id), loc!.tz_offset_min),
       items: items.results
         .filter((i) => i.order_id === o.id)
         .map((i) => ({ name: i.name, qty: i.qty, options: JSON.parse(i.options).map((x: any) => x.name), lineTotal: i.line_total })),
@@ -417,7 +423,7 @@ app.get('/api/staff/orders', async (c) => {
   });
 });
 
-const STAFF_ACTIONS: Action[] = ['confirm_payment', 'start_cooking', 'mark_ready', 'complete', 'cancel'];
+const STAFF_ACTIONS: Action[] = ['accept', 'confirm_payment', 'start_cooking', 'mark_ready', 'complete', 'cancel'];
 
 app.post('/api/staff/orders/:id/action', async (c) => {
   const body = (await c.req.json().catch(() => ({}))) as { action?: Action };

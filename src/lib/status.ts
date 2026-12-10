@@ -43,13 +43,17 @@ export function kitchenMayStart(o: OrderState): boolean {
 /** Наличные при получении — до этой суммы заказа включительно (правило Aleks). Больше — только предоплата по QR. */
 export const CASH_MAX = 500_000;
 
-export type Action = 'report_payment' | 'confirm_payment' | 'start_cooking' | 'mark_ready' | 'complete' | 'cancel';
+export type Action = 'accept' | 'report_payment' | 'confirm_payment' | 'start_cooking' | 'mark_ready' | 'complete' | 'cancel';
 
 export type Transition = { ok: true; next: OrderState; event: string } | { ok: false; reason: string };
 
 export function applyAction(o: OrderState, action: Action): Transition {
   const done = o.status === 'completed' || o.status === 'cancelled';
   switch (action) {
+    case 'accept':
+      // «Принят» не меняет статусы: только отметка времени реакции (orders.accepted_at, см. transition).
+      if (done) return { ok: false, reason: 'ORDER_CLOSED' };
+      return { ok: true, next: o, event: 'accepted' };
     case 'report_payment':
       if (done) return { ok: false, reason: 'ORDER_CLOSED' };
       if (o.payment_method !== 'qr') return { ok: false, reason: 'NOT_QR' };

@@ -196,7 +196,7 @@ function deliveryLines(o: OrderForText): string[] {
   ];
 }
 
-export function staffOrderText(o: OrderForText, today?: string, lastActor?: string): string {
+export function staffOrderText(o: OrderForText, today?: string, lastActor?: string, timeline?: string): string {
   const isTable = o.type === 'table';
   const via = o.source === 'chat' ? ' · ⚡ из чата бота' : '';
   const head = o.status === 'cancelled' ? `<s>Заказ №${o.id}</s> · отменён` : `<b>Заказ №${o.id}</b> · ${CHANNEL[o.channel] || o.channel}${via}`;
@@ -215,6 +215,7 @@ export function staffOrderText(o: OrderForText, today?: string, lastActor?: stri
     isTable ? '' : `Оплата: ${payLine(o)}`,
     `Кухня: ${isTable && o.status === 'new' ? '⏳ ждёт, когда администратор примет' : isTable && o.status === 'completed' ? '✔️ подан' : KITCHEN_LINE[o.status] || o.status}`,
     lastActor ? `<i>${escHtml(lastActor)}</i>` : '',
+    ...(timeline ? ['', timeline] : []),
   ]
     .filter((x, i, a) => x !== '' || (i > 0 && a[i - 1] !== ''))
     .join('\n')
@@ -224,25 +225,31 @@ export function staffOrderText(o: OrderForText, today?: string, lastActor?: stri
 export type InlineButton = { text: string; callback_data?: string; url?: string; web_app?: { url: string } };
 
 /** Короткие коды действий в callback_data (лимит Telegram 64 байта). */
-export const ACTION_CODES = { cp: 'confirm_payment', sc: 'start_cooking', mr: 'mark_ready', cm: 'complete', cx: 'cancel' } as const;
+export const ACTION_CODES = { ac: 'accept', cp: 'confirm_payment', sc: 'start_cooking', mr: 'mark_ready', cm: 'complete', cx: 'cancel' } as const;
 type Code = keyof typeof ACTION_CODES;
 
 export function parseCallback(data: string | undefined): { orderId: number; code: Code | 'cx?' | 'back' } | null {
-  const m = /^o:(\d{1,9}):(cp|sc|mr|cm|cx|cx\?|back)$/.exec(data || '');
+  const m = /^o:(\d{1,9}):(ac|cp|sc|mr|cm|cx|cx\?|back)$/.exec(data || '');
   return m ? { orderId: Number(m[1]), code: m[2] as Code } : null;
 }
 
 /** Кнопки под сообщением о заказе. Отмена — в два нажатия. */
-export function staffButtons(o: { id: number; type?: string; status: string; payment_status: string; payment_method: string }, askCancel = false): InlineButton[][] {
+export function staffButtons(
+  o: { id: number; type?: string; status: string; payment_status: string; payment_method: string; accepted_at?: string | null },
+  askCancel = false,
+): InlineButton[][] {
   if (o.status === 'completed' || o.status === 'cancelled') return [];
   const b = (text: string, code: string): InlineButton => ({ text, callback_data: `o:${o.id}:${code}` });
   if (askCancel) return [[b('Да, отменить заказ', 'cx'), b('Назад', 'back')]];
   const row: InlineButton[] = [];
+  // «Принять» — сотрудник увидел заказ (время реакции). У стола «Принять» = сразу на кухню, отдельной кнопки нет.
+  const table0 = o.type === 'table';
+  if (!table0 && !o.accepted_at && o.status === 'new') row.push(b('✋ Принять', 'ac'));
   if (o.payment_method === 'qr' && o.payment_status !== 'confirmed') row.push(b('💳 Деньги пришли', 'cp'));
   const table = o.type === 'table';
   if (o.status === 'new' && (o.payment_method !== 'qr' || o.payment_status === 'confirmed')) row.push(b(table ? '✅ Принять' : '👩‍🍳 Готовить', 'sc'));
   const delivery = o.type === 'delivery';
-  if (o.status === 'cooking') row.push(b(delivery ? '🛵 Отдать курьеру' : '🍽 Готово', 'mr'));
+  if (o.status === 'cooking') row.push(b(delivery ? '🛵 Отдать курьеру' : table || o.type === 'visit' ? '🍽 Отдать официанту' : '🍽 Готово, на выдачу', 'mr'));
   const cashDue = o.payment_method === 'cash' && o.payment_status === 'unpaid';
   if (o.status === 'ready') row.push(b(table ? '✔️ Подано' : `${delivery ? '✔️ Доставлен' : '✔️ Выдан'}${cashDue ? ', 💵 деньги получены' : ''}`, 'cm'));
   return [row, [b('Отменить', 'cx?')]].filter((r) => r.length);
