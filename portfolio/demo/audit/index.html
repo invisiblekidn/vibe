@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Разбор карточки Google — пример</title>
+<meta name="claude:search" content="Пример бесплатного разбора карточки заведения в Google Картах: общий балл, что заполнено, что мешает гостям найти и выбрать место, и план из пяти шагов. Отчёт на телефоне, RU, EN, VI. Кафе в примере вымышленное.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap&subset=cyrillic,vietnamese" rel="stylesheet">
+<style>
+/* VOICE: plain expert advice, kind but direct
+   IDEA: a doctor's check-up sheet for a Google Maps listing
+   PICTURE: big score dial with the listing's verdict
+   COLOUR and TYPE: white, ink, Google-ish signal colours for pass/warn/fail, sea teal brand; Manrope
+   LAYOUT: one phone column, score first, checklist, then the plan and CTA */
+:root{color-scheme:light dark;--bg:light-dark(#FFFFFF,#0E1415);--card:light-dark(#F6F8F7,#172021);--ink:light-dark(#13201F,#EEF3F1);--mute:light-dark(#5A6664,#9DB0AC);--line:light-dark(#E3E8E6,#26332F);--sea:#08343A;--ok:#1E8E3E;--warn:#E37400;--bad:#D93025;--tg:#2AABEE}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif}
+.app{max-width:560px;margin:0 auto;padding:0 16px 40px}
+.top{display:flex;align-items:center;gap:8px;padding:12px 0;border-bottom:1px solid var(--line)}
+.top b{font-size:15px;margin-right:auto}
+.lang button{border:0;background:transparent;color:var(--mute);font:800 12px Manrope,sans-serif;min-width:36px;min-height:36px;border-radius:8px;cursor:pointer}
+.lang button[aria-pressed=true]{background:var(--sea);color:#fff}
+.demo{font-size:12px;color:var(--mute);margin:10px 0 0}
+h1{font-size:28px;line-height:1.1;margin:10px 0 4px;text-wrap:balance}
+h2{font-size:19px;margin:26px 0 10px}
+.place{color:var(--mute);margin:0}
+.score{display:grid;grid-template-columns:120px minmax(0,1fr);gap:18px;align-items:center;background:var(--card);border-radius:20px;padding:16px;margin-top:16px}
+.dial{position:relative;width:120px;height:120px}
+.dial svg{width:120px;height:120px;transform:rotate(-90deg)}
+.dial b{position:absolute;inset:0;display:grid;place-items:center;font-size:34px}
+.dial b small{font-size:13px;color:var(--mute);display:block;text-align:center;margin-top:-30px}
+.verdict{font-weight:800;font-size:17px;margin:0 0 4px}
+.score p{margin:0;color:var(--mute);font-size:15px}
+.list{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.list li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;background:var(--card);border-radius:14px;padding:12px}
+.dot{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:15px}
+.ok .dot{background:var(--ok)}.warn .dot{background:var(--warn)}.bad .dot{background:var(--bad)}
+.list b{display:block}.list div span{color:var(--mute);font-size:14px}
+.plan{counter-reset:p;list-style:none;padding:0;margin:0}
+.plan li{counter-increment:p;position:relative;padding:0 0 14px 44px}
+.plan li::before{content:counter(p);position:absolute;left:0;top:0;width:30px;height:30px;border-radius:50%;background:var(--sea);color:#fff;display:grid;place-items:center;font-weight:800}
+.plan b{display:block}.plan span{color:var(--mute);font-size:15px}
+.cta{background:var(--sea);color:#fff;border-radius:20px;padding:20px;margin-top:20px;text-align:center}
+.cta p{color:#cfe3df;margin:6px 0 14px}
+.cta a{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 22px;border-radius:14px;background:var(--tg);color:#fff;font-weight:800;text-decoration:none}
+:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top"><b data-i="brand">Разбор карточки Google</b><div class="lang" role="group" aria-label="Language"><button data-l="ru">RU</button><button data-l="en">EN</button><button data-l="vi">VI</button></div></div>
+  <p class="demo" data-i="demo">Пример отчёта. Кафе вымышленное, цифры для иллюстрации.</p>
+  <h1 data-i="h1">Sóng Coffee теряет гостей ещё до визита</h1>
+  <p class="place" data-i="place">Кофейня · Нячанг · проверено 10 декабря</p>
+  <div class="score"><div class="dial"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.9" fill="none" stroke="var(--line)" stroke-width="3.2"/><circle id="arc" cx="18" cy="18" r="15.9" fill="none" stroke="var(--warn)" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="0 100"/></svg><b><span id="num">0</span></b></div>
+    <div><p class="verdict" data-i="verdict">54 из 100: карточка есть, но не продаёт</p><p data-i="vd">Гости видят хороший рейтинг, но не находят меню, цены и способ связаться, и уходят к соседям.</p></div></div>
+  <h2 data-i="checkT">Что мы проверили</h2>
+  <ul class="list" id="list"></ul>
+  <h2 data-i="planT">План на неделю</h2>
+  <ol class="plan" id="plan"></ol>
+  <div class="cta"><b data-i="ctaT">Хотите такой разбор для своего места?</b><p data-i="ctaD">Пришлите ссылку на карточку в Telegram. Разбор бесплатный, ответ в течение суток.</p><a class="js-tg" href="../../#contact" data-i="ctaB">Получить разбор</a></div>
+</div>
+<script>
+{
+const SCORE = 54;
+const T = {
+ ru:{brand:'Разбор карточки Google',demo:'Пример отчёта. Кафе вымышленное, цифры для иллюстрации.',h1:'Sóng Coffee теряет гостей ещё до визита',place:'Кофейня · Нячанг · проверено 10 декабря',verdict:'54 из 100: карточка есть, но не продаёт',vd:'Гости видят хороший рейтинг, но не находят меню, цены и способ связаться, и уходят к соседям.',checkT:'Что мы проверили',planT:'План на неделю',ctaT:'Хотите такой разбор для своего места?',ctaD:'Пришлите ссылку на карточку в Telegram. Разбор бесплатный, ответ в течение суток.',ctaB:'Получить разбор',
+  items:[['ok','Рейтинг 4,6 и 38 отзывов','Хороший уровень для района.'],['ok','Часы работы и адрес','Указаны и совпадают с вывеской.'],['bad','Нет сайта','Ссылка «Сайт» пустая: негде посмотреть меню и цены.'],['bad','Нет меню и цен','Туристы выбирают по фото меню, а его нет.'],['warn','9 фото, все от гостей','Нужно 20+ своих фото: зал, блюда, вход с улицы.'],['bad','Нет ответов на отзывы','Последние 12 отзывов без ответа владельца.'],['warn','Описание только по-вьетнамски','Русские и англоязычные туристы не понимают, что это за место.'],['bad','Нет телефона и мессенджера','Нельзя забронировать или спросить, есть ли места.']],
+  plan:[['Сайт-визитка на 3 языках','Меню с фото и ценами, кнопки Zalo, WhatsApp и Telegram.'],['20 своих фото','Зал днём и вечером, 10 популярных блюд, вход.'],['Описание RU · EN · VI','Что за место, чем отличается, для кого.'],['Ответить на все отзывы','Шаблоны ответов на трёх языках.'],['Ссылка на сайт и мессенджер в карточке','Чтобы гость мог написать в один клик.']]},
+ en:{brand:'Google listing check-up',demo:'Sample report. The café is fictional, numbers are illustrative.',h1:'Sóng Coffee loses guests before they arrive',place:'Coffee shop · Nha Trang · checked 10 December',verdict:'54 of 100: the listing exists but does not sell',vd:'Guests see a good rating but cannot find the menu, prices or a way to get in touch, so they go next door.',checkT:'What we checked',planT:'One-week plan',ctaT:'Want this check-up for your place?',ctaD:'Send your listing link on Telegram. The check-up is free, reply within a day.',ctaB:'Get a check-up',
+  items:[['ok','4.6 rating and 38 reviews','A good level for the area.'],['ok','Hours and address','Filled in and match the sign.'],['bad','No website','The “Website” link is empty: nowhere to see the menu and prices.'],['bad','No menu or prices','Tourists choose by menu photos, and there are none.'],['warn','9 photos, all by guests','Needs 20+ own photos: room, dishes, street entrance.'],['bad','No replies to reviews','The last 12 reviews have no owner reply.'],['warn','Description only in Vietnamese','Russian and English-speaking tourists cannot tell what the place is.'],['bad','No phone or messenger','Guests cannot book or ask if there are tables.']],
+  plan:[['Three-language one-page site','Menu with photos and prices, Zalo, WhatsApp and Telegram buttons.'],['20 own photos','Room by day and night, 10 popular dishes, entrance.'],['Description RU · EN · VI','What the place is, what makes it different, who it is for.'],['Reply to every review','Reply templates in three languages.'],['Website and messenger links in the listing','So a guest can message in one tap.']]},
+ vi:{brand:'Kiểm tra hồ sơ Google',demo:'Báo cáo mẫu. Quán cà phê là hư cấu, số liệu để minh họa.',h1:'Sóng Coffee mất khách ngay trước khi khách đến',place:'Quán cà phê · Nha Trang · kiểm tra ngày 10 tháng 12',verdict:'54/100: có hồ sơ nhưng chưa bán được hàng',vd:'Khách thấy điểm đánh giá tốt nhưng không tìm được thực đơn, giá và cách liên hệ, nên đi quán bên cạnh.',checkT:'Những gì đã kiểm tra',planT:'Kế hoạch một tuần',ctaT:'Bạn muốn kiểm tra cho quán mình?',ctaD:'Gửi link hồ sơ qua Telegram. Miễn phí, trả lời trong một ngày.',ctaB:'Nhận báo cáo',
+  items:[['ok','Điểm 4,6 và 38 đánh giá','Mức tốt so với khu vực.'],['ok','Giờ mở cửa và địa chỉ','Đã điền và khớp với biển hiệu.'],['bad','Không có website','Mục “Trang web” trống: không có chỗ xem thực đơn và giá.'],['bad','Không có thực đơn và giá','Du khách chọn quán qua ảnh thực đơn, nhưng không có.'],['warn','9 ảnh, đều do khách đăng','Cần 20+ ảnh của quán: không gian, món ăn, lối vào.'],['bad','Không trả lời đánh giá','12 đánh giá gần nhất chưa có phản hồi.'],['warn','Mô tả chỉ bằng tiếng Việt','Khách Nga và khách nói tiếng Anh không hiểu quán là gì.'],['bad','Không có số điện thoại hay ứng dụng nhắn tin','Khách không thể đặt bàn hay hỏi còn chỗ không.']],
+  plan:[['Website một trang ba ngôn ngữ','Thực đơn có ảnh và giá, nút Zalo, WhatsApp, Telegram.'],['20 ảnh của quán','Không gian ngày và tối, 10 món bán chạy, lối vào.'],['Mô tả RU · EN · VI','Quán là gì, khác biệt ở đâu, dành cho ai.'],['Trả lời mọi đánh giá','Mẫu trả lời bằng ba ngôn ngữ.'],['Link website và nhắn tin trong hồ sơ','Để khách nhắn tin chỉ với một chạm.']]}
+};
+const MARK = {ok:'✓', warn:'!', bad:'✕'};
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function render(lang){
+  const t = T[lang]; document.documentElement.lang = lang;
+  document.querySelectorAll('[data-i]').forEach(el => { const v = t[el.dataset.i]; if (typeof v === 'string') el.textContent = v; });
+  document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === lang));
+  document.getElementById('list').innerHTML = t.items.map(([k, a, b]) => `<li class="${k}"><span class="dot" aria-hidden="true">${MARK[k]}</span><div><b>${esc(a)}</b><span>${esc(b)}</span></div></li>`).join('');
+  document.getElementById('plan').innerHTML = t.plan.map(([a, b]) => `<li><b>${esc(a)}</b><span>${esc(b)}</span></li>`).join('');
+  try { localStorage.setItem('audit-lang', lang); } catch (_) {}
+}
+document.querySelector('.lang').addEventListener('click', e => { const b = e.target.closest('button'); if (b) render(b.dataset.l); });
+const q = new URLSearchParams(location.search).get('lang'); let s = null; try { s = localStorage.getItem('audit-lang'); } catch (_) {}
+render(T[q] ? q : T[s] ? s : 'ru');
+const arc = document.getElementById('arc'), num = document.getElementById('num');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let v = reduce ? SCORE : 0;
+const step = () => { arc.setAttribute('stroke-dasharray', v + ' 100'); num.textContent = v; if (v < SCORE) { v += 2; if (v > SCORE) v = SCORE; requestAnimationFrame(step); } };
+step();
+}
+</script>
+</body>
+</html>
