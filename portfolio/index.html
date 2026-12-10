@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Aleks — сайты и Telegram-боты</title>
-<meta name="claude:search" content="Портфолио веб-разработчика из Нячанга: сайт семейного ресторана с предзаказом, Telegram-бот с мини-приложением и сайт rooftop-бара. Каждый пример показан на экранах телефона со ссылкой на живую версию. Переключатель языков RU, EN, VI и кнопка связи в Telegram.">
+<meta name="claude:search" content="Портфолио веб-разработчика из Нячанга: сайт семейного ресторана с предзаказом, Telegram-бот с мини-приложением, карточка в Google Картах, сайт rooftop-бара, демо записи в салон и пример разбора карточки Google. Каждый пример показан на экранах телефона со ссылкой на живую версию. Переключатель языков RU, EN, VI и кнопка связи в Telegram.">
 <meta name="description" content="Сайты, Telegram-боты и мини-приложения для бизнеса во Вьетнаме. Живые примеры работ и бесплатное демо за 48 часов.">
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -22,7 +22,7 @@
  --line:light-dark(#E3E6E2,#22322F);--tg:#2AABEE;--tgd:#1E8FCB;--coral:#FF7A59}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:72px;scroll-behavior:smooth}
+html{scroll-padding-top:130px;scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
 a{color:inherit}
 h1,h2,h3{font-family:Unbounded,Manrope,sans-serif;font-weight:700;line-height:1.08;text-wrap:balance;margin:0}
@@ -96,12 +96,6 @@ h1{font-size:clamp(30px,5.2vw,52px)}h2{font-size:clamp(24px,3.6vw,38px)}h3{font-
 .chat .menu{margin:0 10px 10px;background:var(--tg);color:#fff;border-radius:10px;padding:9px;text-align:center;font-weight:800}
 .stack3 .chat{font-size:10px}.stack3 .kb span{font-size:9.5px;padding:5px 3px}.stack3 .chat .menu{padding:6px;font-size:10px}
 .note{font-size:13px;color:var(--mute);margin:-8px 0 0}
-/* maps card */
-.mapcard{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:28px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:clamp(18px,3vw,32px)}
-@media(max-width:700px){.mapcard{grid-template-columns:minmax(0,1fr)}}
-.pin{height:220px;border-radius:18px;background:repeating-linear-gradient(35deg,#e9efe6 0 22px,#dfe8db 22px 24px),#e9efe6;position:relative;overflow:hidden}
-.pin::before{content:"";position:absolute;left:-10%;right:-10%;top:58%;height:22px;background:#fff;transform:rotate(-8deg);box-shadow:0 0 0 2px #d4dccf}
-.pin svg{position:absolute;left:50%;top:44%;width:54px;height:54px;transform:translate(-50%,-70%);filter:drop-shadow(0 6px 6px rgba(0,0,0,.25))}
 /* steps */
 .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:16px;padding:0;list-style:none;margin:26px 0 0;counter-reset:s}
 .steps li{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;counter-increment:s}
@@ -153,6 +147,8 @@ footer{padding:24px max(5vw,16px);color:var(--mute);font-size:14px;text-align:ce
   <a href="#vibe-bot" data-i="c2">Telegram-бот и мини-приложение</a>
   <a href="#bar27" data-i="c3">Сайт rooftop-бара</a>
   <a href="#maps" class="js-maps" data-i="c4">Карточка в Google Картах</a>
+  <a href="#spa" data-i="c6">Запись в салон</a>
+  <a href="#audit" data-i="c7">Разбор карточки Google</a>
   <a href="#how" data-i="c5">Как работаем</a>
 </nav>
 
@@ -188,15 +184,22 @@ footer{padding:24px max(5vw,16px);color:var(--mute);font-size:14px;text-align:ce
 {
 // ---- Settings: fill in these links ----
 const CONFIG = {
-  telegram: '',            // e.g. 'https://t.me/your_bot?start=portfolio'
-  mapsCard: '',            // link to the Google Maps card made by Aleks; empty hides the section
+  telegram: '',            // funnel bot, e.g. 'https://t.me/your_bot?start=portfolio' (bot not created yet; empty = scroll to contact block)
+  mapsCard: 'https://maps.google.com/?cid=13333031035090232669', // VIBE Food Drinks People; empty hides the section
+  spa: 'demo/spa/',
+  audit: 'demo/audit/',
   vibeSite: 'https://vibe-restaurant.invisiblekidn.workers.dev',
   vibeBot: 'https://t.me/vibe_kid_bot',
   bar27: 'https://bar27-nhatrang.pages.dev'
 };
 
 const T = {
- ru:{ctaShort:'Telegram',h1:'Сайты и Telegram-боты для бизнеса во Вьетнаме',lead:'Делаю сайты-лендинги, Telegram-ботов и мини-приложения на трёх языках: русском, английском и вьетнамском. Ниже живые работы, их можно открыть с телефона.',cta:'Бесплатное демо за 48 часов',see:'Смотреть работы',f1:'RU · EN · VI в каждом проекте',f2:'Сначала под телефон',f3:'Нячанг',c1:'Сайт ресторана',c2:'Telegram-бот и мини-приложение',c3:'Сайт rooftop-бара',c4:'Карточка в Google Картах',c5:'Как работаем',
+ ru:{ctaShort:'Telegram',c6:'Запись в салон',c7:'Разбор карточки Google',demo2:'Демо-проект',sample:'Пример отчёта',tryIt:'Попробовать',openEx:'Открыть пример',
+  sT:'Мини-приложение записи в салон',sD:'Демо для салонов красоты, массажа и барбершопов: клиент выбирает услугу, мастера и время прямо в Telegram, бот подтверждает запись и напоминает о ней, администратор видит её в группе.',
+  sF:['Услуги с ценой и длительностью','Только свободные окна мастера','Подтверждение и напоминание в чате','Запись сразу приходит администратору','Три языка'],sS:['Выбор услуги','Мастер и время','Запись подтверждена'],
+  aT:'Бесплатный разбор карточки Google',aD:'Так выглядит разбор, который я делаю бесплатно: балл карточки, что мешает гостям выбрать место, и план на неделю. Пример на вымышленном кафе.',
+  aF:['Балл из 100 и главный вывод','8 пунктов проверки','План из 5 шагов','На языке владельца'],aS:['Балл и вывод','План на неделю'],
+  mS:'Карточка в Google Картах',h1:'Сайты и Telegram-боты для бизнеса во Вьетнаме',lead:'Делаю сайты-лендинги, Telegram-ботов и мини-приложения на трёх языках: русском, английском и вьетнамском. Ниже живые работы, их можно открыть с телефона.',cta:'Бесплатное демо за 48 часов',see:'Смотреть работы',f1:'RU · EN · VI в каждом проекте',f2:'Сначала под телефон',f3:'Нячанг',c1:'Сайт ресторана',c2:'Telegram-бот и мини-приложение',c3:'Сайт rooftop-бара',c4:'Карточка в Google Картах',c5:'Как работаем',
   live:'Работает у клиента',demo:'Демо для заведения',open:'Открыть сайт',openBot:'Открыть бота',openMap:'Открыть в Google Картах',
   vT:'VIBE — семейный ресторан, Нячанг',vD:'Сайт с меню и предзаказом: гость выбирает блюда, время и способ получения, оплачивает по QR, а кухня видит заказ в панели.',
   vF:['Меню с фото и опциями блюд','Предзаказ: с собой, к визиту, доставка по зданию','Заказ со стола по QR-коду','Панель сотрудника: оплата и статусы','Оплата по QR банка','Три языка, выбор запоминается'],
@@ -207,14 +210,19 @@ const T = {
   rT:'BAR 27 — rooftop-бар с бассейном на 27 этаже',rD:'Одностраничный сайт для нового бара на крыше: видео с первого экрана, вечер по часам, зоны, меню, отзывы из Google и бронь столика в мессенджер.',
   rF:['Видео на первом экране','Вечер на крыше по часам','Бронь столика в WhatsApp, Telegram, Zalo','Отзывы и маршрут из Google Карт','Тёмный премиальный дизайн','Три языка и SEO-разметка'],
   rS:['Первый экран','Вечер по часам','Отзывы Google','Бронь столика'],
-  mT:'Карточка в Google Картах',mD:'Оформил карточку заведения: фото, часы работы, категория, ссылки на сайт и Telegram. Именно по ней туристы находят место рядом.',
-  mF:['Фото и описание на трёх языках','Часы работы и контакты','Ссылки на сайт и бота'],
+  mT:'VIBE в Google Картах',mD:'Карточка ресторана: фото, часы работы, категория «Семейный ресторан» и ссылка на сайт с меню и предзаказом. Гость находит место на карте и сразу переходит к заказу.',
+  mF:['Рейтинг 5,0 по 21 отзыву','22 фото зала и блюд','Ответы владельца на отзывы','Ссылка на сайт с предзаказом'],
   howT:'Как мы работаем',s1:'Пишете в Telegram',s1d:'Расскажите о бизнесе или пришлите ссылку на Google Карты.',s2:'Демо за 48 часов',s2d:'Бесплатно собираю рабочую версию на ваших фото и меню.',s3:'Правки',s3d:'Меняем тексты, цвета и разделы, пока вам не понравится.',s4:'Запуск и поддержка',s4d:'Публикую на домене, подключаю Google Карты, меняю меню и цены.',
   v1:'Сайт-лендинг',v1d:'Одна страница: фото, меню или услуги, отзывы, карта, кнопка брони.',v2:'Telegram-бот',v2d:'Заказы, бронь и вопросы гостей в одном чате, уведомления сотрудникам.',v3:'Мини-приложение',v3d:'Меню с корзиной и оплатой прямо внутри Telegram, без установки.',
   finT:'Хотите так же для своего бизнеса?',finD:'Напишите в Telegram, и через 48 часов у вас будет демо-сайт или бот. Это бесплатно и ни к чему не обязывает.',cta2:'Написать в Telegram',foot:'Сайты, боты и мини-приложения · Нячанг',
   chat:{bot:'VIBE · бот',sub:'бот',welcome:'Здравствуйте! Это семейный ресторан VIBE в Нячанге 🌿\n\nЗдесь можно заказать заранее: с собой, к своему приходу или с доставкой по зданию.',k:['⭐ Хит продаж','⚡ Быстрый заказ','🔁 Повторить прошлый заказ'],menu:'Открыть меню и заказать',
    staff:'Сотрудники VIBE',order:'🆕 Заказ №128 · 248 000 ₫\nС собой, сегодня 12:30\n1× Большой завтрак VIBE\n1× Мамины сырники',sk:['💳 Деньги пришли','Отменить'],paid:'Гость сообщил об оплате'}},
- en:{ctaShort:'Telegram',h1:'Websites and Telegram bots for businesses in Vietnam',lead:'I build landing pages, Telegram bots and mini apps in three languages: Russian, English and Vietnamese. Below are live projects you can open on your phone.',cta:'Free demo in 48 hours',see:'See the work',f1:'RU · EN · VI in every project',f2:'Phone first',f3:'Nha Trang',c1:'Restaurant website',c2:'Telegram bot and mini app',c3:'Rooftop bar website',c4:'Google Maps listing',c5:'How it works',
+ en:{ctaShort:'Telegram',c6:'Salon booking',c7:'Google listing check-up',demo2:'Demo project',sample:'Sample report',tryIt:'Try it',openEx:'Open the sample',
+  sT:'Salon booking mini app',sD:'A demo for beauty salons, massage and barbershops: clients pick a service, a specialist and a time right in Telegram, the bot confirms and reminds, and the manager sees the booking in a group.',
+  sF:['Services with price and duration','Only free slots of the specialist','Confirmation and reminder in the chat','Booking goes straight to the manager','Three languages'],sS:['Choose a service','Specialist and time','Booking confirmed'],
+  aT:'Free Google listing check-up',aD:'This is the check-up I do for free: a listing score, what stops guests from choosing the place, and a one-week plan. Shown on a fictional café.',
+  aF:['Score out of 100 and the key finding','8 checks','A 5-step plan','In the owner’s language'],aS:['Score and verdict','One-week plan'],
+  mS:'Google Maps listing',h1:'Websites and Telegram bots for businesses in Vietnam',lead:'I build landing pages, Telegram bots and mini apps in three languages: Russian, English and Vietnamese. Below are live projects you can open on your phone.',cta:'Free demo in 48 hours',see:'See the work',f1:'RU · EN · VI in every project',f2:'Phone first',f3:'Nha Trang',c1:'Restaurant website',c2:'Telegram bot and mini app',c3:'Rooftop bar website',c4:'Google Maps listing',c5:'How it works',
   live:'Live for a client',demo:'Demo for a venue',open:'Open website',openBot:'Open the bot',openMap:'Open in Google Maps',
   vT:'VIBE, a family restaurant in Nha Trang',vD:'Website with menu and pre-ordering: guests pick dishes, time and pickup method, pay by QR, and the kitchen sees the order in its panel.',
   vF:['Menu with photos and dish options','Pre-order: takeaway, for your visit, delivery in the building','Order from the table by QR code','Staff panel: payments and statuses','Bank QR payment','Three languages, choice remembered'],
@@ -225,14 +233,19 @@ const T = {
   rT:'BAR 27, a rooftop bar with a pool on the 27th floor',rD:'One-page site for a new rooftop bar: video on the first screen, the evening hour by hour, zones, menu, Google reviews and table booking through messengers.',
   rF:['Video on the first screen','The evening hour by hour','Table booking via WhatsApp, Telegram, Zalo','Reviews and directions from Google Maps','Dark premium design','Three languages and SEO markup'],
   rS:['First screen','Evening timeline','Google reviews','Table booking'],
-  mT:'Google Maps listing',mD:'Set up the venue’s listing: photos, opening hours, category, links to the website and Telegram. It is how tourists find places nearby.',
-  mF:['Photos and description in three languages','Hours and contacts','Links to the website and bot'],
+  mT:'VIBE on Google Maps',mD:'The restaurant’s listing: photos, opening hours, the “Family restaurant” category and a link to the site with menu and pre-ordering. Guests find the place on the map and go straight to ordering.',
+  mF:['5.0 rating from 21 reviews','22 photos of the room and dishes','Owner replies to reviews','Link to the pre-order site'],
   howT:'How it works',s1:'Message me on Telegram',s1d:'Tell me about your business or send your Google Maps link.',s2:'Demo in 48 hours',s2d:'A free working version built on your photos and menu.',s3:'Edits',s3d:'We change texts, colours and sections until you like it.',s4:'Launch and support',s4d:'I publish on your domain, connect Google Maps, update menu and prices.',
   v1:'Landing page',v1d:'One page: photos, menu or services, reviews, map, booking button.',v2:'Telegram bot',v2d:'Orders, bookings and guest questions in one chat, with staff notifications.',v3:'Mini app',v3d:'Menu with cart and payment right inside Telegram, nothing to install.',
   finT:'Want the same for your business?',finD:'Message me on Telegram and in 48 hours you will have a demo website or bot. Free, no obligation.',cta2:'Message on Telegram',foot:'Websites, bots and mini apps · Nha Trang',
   chat:{bot:'VIBE · bot',sub:'bot',welcome:'Hello! This is VIBE, a family restaurant in Nha Trang 🌿\n\nOrder ahead here: takeaway, ready for your visit or delivery within the building.',k:['⭐ Best seller','⚡ Quick order','🔁 Repeat last order'],menu:'Open menu and order',
    staff:'VIBE staff',order:'🆕 Order #128 · 248,000 ₫\nTakeaway, today 12:30\n1× Big VIBE breakfast\n1× Mum’s syrniki',sk:['💳 Money received','Cancel'],paid:'Guest reported payment'}},
- vi:{ctaShort:'Telegram',h1:'Website và bot Telegram cho doanh nghiệp tại Việt Nam',lead:'Tôi làm landing page, bot Telegram và mini app bằng ba ngôn ngữ: Nga, Anh và Việt. Dưới đây là các dự án đang chạy, bạn có thể mở ngay trên điện thoại.',cta:'Bản demo miễn phí trong 48 giờ',see:'Xem dự án',f1:'RU · EN · VI trong mọi dự án',f2:'Ưu tiên điện thoại',f3:'Nha Trang',c1:'Website nhà hàng',c2:'Bot Telegram và mini app',c3:'Website rooftop bar',c4:'Hồ sơ Google Maps',c5:'Quy trình',
+ vi:{ctaShort:'Telegram',c6:'Đặt lịch salon',c7:'Kiểm tra hồ sơ Google',demo2:'Dự án demo',sample:'Báo cáo mẫu',tryIt:'Dùng thử',openEx:'Xem mẫu',
+  sT:'Mini app đặt lịch salon',sD:'Bản demo cho salon làm đẹp, massage và barbershop: khách chọn dịch vụ, thợ và giờ ngay trong Telegram, bot xác nhận và nhắc lịch, quản lý thấy lịch trong nhóm.',
+  sF:['Dịch vụ có giá và thời lượng','Chỉ hiện giờ trống của thợ','Xác nhận và nhắc lịch trong chat','Lịch hẹn gửi ngay cho quản lý','Ba ngôn ngữ'],sS:['Chọn dịch vụ','Thợ và giờ','Đã xác nhận'],
+  aT:'Kiểm tra hồ sơ Google miễn phí',aD:'Đây là bản kiểm tra tôi làm miễn phí: điểm hồ sơ, điều gì khiến khách không chọn quán, và kế hoạch một tuần. Ví dụ với một quán cà phê hư cấu.',
+  aF:['Điểm trên 100 và kết luận chính','8 mục kiểm tra','Kế hoạch 5 bước','Bằng ngôn ngữ của chủ quán'],aS:['Điểm và kết luận','Kế hoạch một tuần'],
+  mS:'Hồ sơ Google Maps',h1:'Website và bot Telegram cho doanh nghiệp tại Việt Nam',lead:'Tôi làm landing page, bot Telegram và mini app bằng ba ngôn ngữ: Nga, Anh và Việt. Dưới đây là các dự án đang chạy, bạn có thể mở ngay trên điện thoại.',cta:'Bản demo miễn phí trong 48 giờ',see:'Xem dự án',f1:'RU · EN · VI trong mọi dự án',f2:'Ưu tiên điện thoại',f3:'Nha Trang',c1:'Website nhà hàng',c2:'Bot Telegram và mini app',c3:'Website rooftop bar',c4:'Hồ sơ Google Maps',c5:'Quy trình',
   live:'Đang chạy cho khách hàng',demo:'Bản demo cho quán',open:'Mở website',openBot:'Mở bot',openMap:'Mở trên Google Maps',
   vT:'VIBE, nhà hàng gia đình ở Nha Trang',vD:'Website có thực đơn và đặt món trước: khách chọn món, giờ và cách nhận, thanh toán bằng QR, bếp thấy đơn trong trang quản lý.',
   vF:['Thực đơn có ảnh và tùy chọn món','Đặt trước: mang đi, khi đến, giao trong tòa nhà','Gọi món tại bàn bằng mã QR','Trang nhân viên: thanh toán và trạng thái','Thanh toán QR ngân hàng','Ba ngôn ngữ, ghi nhớ lựa chọn'],
@@ -243,8 +256,8 @@ const T = {
   rT:'BAR 27, rooftop bar có hồ bơi tầng 27',rD:'Website một trang cho quán bar sân thượng mới: video ngay màn hình đầu, buổi tối theo giờ, các khu vực, thực đơn, đánh giá Google và đặt bàn qua ứng dụng nhắn tin.',
   rF:['Video ở màn hình đầu','Buổi tối theo từng giờ','Đặt bàn qua WhatsApp, Telegram, Zalo','Đánh giá và chỉ đường từ Google Maps','Thiết kế tối sang trọng','Ba ngôn ngữ và SEO'],
   rS:['Màn hình đầu','Buổi tối theo giờ','Đánh giá Google','Đặt bàn'],
-  mT:'Hồ sơ Google Maps',mD:'Thiết lập hồ sơ địa điểm: ảnh, giờ mở cửa, danh mục, liên kết website và Telegram. Du khách tìm quán gần đây qua chính hồ sơ này.',
-  mF:['Ảnh và mô tả ba ngôn ngữ','Giờ mở cửa và liên hệ','Liên kết website và bot'],
+  mT:'VIBE trên Google Maps',mD:'Hồ sơ của nhà hàng: ảnh, giờ mở cửa, danh mục «Nhà hàng gia đình» và link website có thực đơn, đặt món trước. Khách thấy quán trên bản đồ và đặt món ngay.',
+  mF:['Điểm 5,0 từ 21 đánh giá','22 ảnh không gian và món ăn','Chủ quán trả lời đánh giá','Link website đặt món trước'],
   howT:'Quy trình làm việc',s1:'Nhắn Telegram',s1d:'Kể về doanh nghiệp hoặc gửi link Google Maps.',s2:'Demo trong 48 giờ',s2d:'Bản chạy thử miễn phí với ảnh và thực đơn của bạn.',s3:'Chỉnh sửa',s3d:'Đổi chữ, màu và các phần cho đến khi bạn hài lòng.',s4:'Ra mắt và hỗ trợ',s4d:'Đưa lên tên miền, kết nối Google Maps, cập nhật thực đơn và giá.',
   v1:'Landing page',v1d:'Một trang: ảnh, thực đơn hoặc dịch vụ, đánh giá, bản đồ, nút đặt chỗ.',v2:'Bot Telegram',v2d:'Đơn hàng, đặt chỗ và câu hỏi của khách trong một chat, thông báo cho nhân viên.',v3:'Mini app',v3d:'Thực đơn có giỏ hàng và thanh toán ngay trong Telegram, không cần cài đặt.',
   finT:'Bạn muốn có cho doanh nghiệp mình?',finD:'Nhắn Telegram, sau 48 giờ bạn sẽ có website hoặc bot demo. Miễn phí, không ràng buộc.',cta2:'Nhắn qua Telegram',foot:'Website, bot và mini app · Nha Trang',
@@ -268,6 +281,7 @@ function staffChat(c){
 }
 const shot = (src, cap) => `<figure><div class="ph"><img src="img/${src}.webp" alt="${esc(cap)}" loading="lazy"></div><figcaption>${esc(cap)}</figcaption></figure>`;
 const html = (cap, inner) => `<figure><div class="ph"><div>${inner}</div></div><figcaption>${esc(cap)}</figcaption></figure>`;
+const btnSelf = (href, label) => `<a class="btn ghost" href="${esc(href)}">${esc(label)}</a>`;
 const btn = (href, label, cls) => href ? `<a class="btn ${cls}" href="${esc(href)}" target="_blank" rel="noopener">${cls==='tg'?TG_ICON:''}${esc(label)}</a>` : '';
 
 function caseBlock(id, tag, title, desc, feats, figs, links, note){
@@ -296,12 +310,12 @@ function render(lang){
   out += caseBlock('bar27', ['demo', t.demo], t.rT, t.rD, t.rF,
     ['bar-hero','bar-evening','bar-reviews','bar-book'].map((s,i) => shot(s, t.rS[i])).join(''),
     btn(C.bar27 + '/?lang=' + lang, t.open, 'ghost'));
-  if (C.mapsCard) {
-    out += `<section class="case band" id="maps"><div class="wrap"><div class="mapcard">
-      <div class="pin"><svg viewBox="0 0 24 24"><path fill="#EA4335" d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7Z"/><circle cx="12" cy="9" r="2.6" fill="#7A1C14"/></svg></div>
-      <div><span class="tag live">${esc(t.live)}</span><h2>${esc(t.mT)}</h2><p class="desc">${esc(t.mD)}</p>
-      <ul class="feat" style="margin-top:16px">${t.mF.map(f => `<li>${esc(f)}</li>`).join('')}</ul>${btn(C.mapsCard, t.openMap, 'ghost')}</div></div></div></section>`;
-  }
+  if (C.mapsCard) out += caseBlock('maps', ['live', t.live], t.mT, t.mD, t.mF,
+    shot('vibe-maps', t.mS), btn(C.mapsCard, t.openMap, 'ghost'));
+  out += caseBlock('spa', ['demo', t.demo2], t.sT, t.sD, t.sF,
+    ['spa-1','spa-2','spa-3'].map((x,i) => shot(x, t.sS[i])).join(''), btnSelf(C.spa + '?lang=' + lang, t.tryIt));
+  out += caseBlock('audit', ['demo', t.sample], t.aT, t.aD, t.aF,
+    ['audit-1','audit-2'].map((x,i) => shot(x, t.aS[i])).join(''), btnSelf(C.audit + '?lang=' + lang, t.openEx));
   document.getElementById('cases').innerHTML = out;
   document.querySelectorAll('.js-maps').forEach(a => a.hidden = !C.mapsCard);
   document.querySelectorAll('.js-tg').forEach(a => { if (C.telegram) { a.href = C.telegram; a.target = '_blank'; a.rel = 'noopener'; } });
