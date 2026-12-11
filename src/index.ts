@@ -5,6 +5,7 @@ import { OrderError, priceCart, type CartItemInput } from './lib/pricing';
 import { checkSlot, orderableDays, slotsForDay, toLocal, type OrderType } from './lib/time';
 import { CASH_MAX, guestStatus, type Action, type OrderState } from './lib/status';
 import { buildTimeline } from './lib/timeline';
+import { buildStats } from './lib/stats';
 import { SESSION_COOKIE, makeSession, pinMatches, readSession } from './auth';
 import { escHtml, fmtVnd as fmtVndPlain, verifyInitData } from './lib/telegram';
 import { handleUpdate, notifyBillEvent, notifyDeliveryPhoto, notifyOrderEvent, notifyTableCall, tg, type TgEnv } from './bot';
@@ -377,9 +378,69 @@ app.get('/api/staff/orders', async (c) => {
     )
     .bind(loc!.id, today, new Date(nowMs() - 16 * 3600_000).toISOString())
     .all<any>();
-  const ids = orders.results.map((o) => o.id);
+  return c.json({ today, orders: await staffOrdersJson(db, loc!, orders.results) });
+});
+
+const DONE_SQL = `SELECT o.*, COALESCE((SELECT MAX(e.at) FROM order_events e WHERE e.order_id = o.id AND e.kind IN ('completed','cancelled')), o.updated_at) AS done_at
+  FROM orders o WHERE o.location_id = ? AND o.status IN ('completed','cancelled')`;
+
+// Завершённые: выданные гостям и отменённые заказы подряд, свежие сверху. Порциями по 50 («Показать ещё»).
+app.get('/api/staff/orders/done', async (c) => {
+  const db = c.env.DB;
+  const loc = await getLocation(db, c.env.LOCATION_ID);
+  const before = c.req.query('before') || '9999';
+  const beforeId = Number(c.req.query('beforeId') || 1e12);
+  const kind = c.req.query('kind');
+  const st = kind === 'completed' || kind === 'cancelled' ? kind : null;
+  const limit = 50;
+  const rows = await db
+    .prepare(
+      `SELECT * FROM (${DONE_SQL}) WHERE (done_at < ? OR (done_at = ? AND id < ?)) ${st ? 'AND status = ?' : ''}
+       ORDER BY done_at DESC, id DESC LIMIT ${limit + 1}`,
+    )
+    .bind(...[loc!.id, before, before, beforeId, ...(st ? [st] : [])])
+    .all<any>();
+  const page = rows.results.slice(0, limit);
+  const last = page[page.length - 1];
+  return c.json({
+    today: toLocal(nowMs(), loc!.tz_offset_min).day,
+    orders: await staffOrdersJson(db, loc!, page),
+    next: rows.results.length > limit && last ? { before: last.done_at, beforeId: last.id } : null,
+  });
+});
+
+// Статистика для владельца: выручка, скорость, блюда, часы, гости.
+app.get('/api/staff/stats', async (c) => {
+  const db = c.env.DB;
+  const loc = await getLocation(db, c.env.LOCATION_ID);
+  const days = [1, 7, 30, 90, 0].includes(Number(c.req.query('days'))) ? Number(c.req.query('days')) : 30;
+  const [orders, items, events, dishes] = await Promise.all([
+    db.prepare(DONE_SQL).bind(loc!.id).all<any>(),
+    db.prepare(`SELECT i.order_id, i.dish_id, i.name, i.qty, i.line_total FROM order_items i JOIN orders o ON o.id = i.order_id
+                WHERE o.location_id = ? AND o.status = 'completed'`).bind(loc!.id).all<any>(),
+    db.prepare(`SELECT e.order_id, e.at, e.actor, e.kind FROM order_events e JOIN orders o ON o.id = e.order_id
+                WHERE o.location_id = ? AND o.status IN ('completed','cancelled')`).bind(loc!.id).all<any>(),
+    db.prepare(`SELECT d.id, d.name, c.name AS cat FROM dishes d JOIN categories c ON c.id = d.category_id WHERE d.active = 1 ORDER BY c.sort, d.sort`).all<any>(),
+  ]);
+  const ru = (j: string) => { try { const n = JSON.parse(j); return n.ru || n.en || ''; } catch { return j; } };
+  return c.json(
+    buildStats({
+      orders: orders.results,
+      items: items.results,
+      events: events.results,
+      dishes: dishes.results.map((d) => ({ id: d.id, name: ru(d.name), category: ru(d.cat) })),
+      nowMs: nowMs(),
+      tz: loc!.tz_offset_min,
+      days,
+    }),
+  );
+});
+
+/** Заказы для панели: позиции, шаги со временем, адрес доставки. */
+async function staffOrdersJson(db: D1Database, loc: { id: string; tz_offset_min: number }, rows: any[]) {
+  const ids = rows.map((o) => o.id);
   const tableZones = new Map(
-    (await db.prepare('SELECT id, zone FROM dining_tables WHERE location_id = ?').bind(loc!.id).all<any>()).results.map((t) => [t.id, t.zone]),
+    (await db.prepare('SELECT id, zone FROM dining_tables WHERE location_id = ?').bind(loc.id).all<any>()).results.map((t) => [t.id, t.zone]),
   );
   const items = ids.length
     ? await db.prepare(`SELECT * FROM order_items WHERE order_id IN (${ids.map(() => '?').join(',')}) ORDER BY id`).bind(...ids).all<any>()
@@ -387,41 +448,39 @@ app.get('/api/staff/orders', async (c) => {
   const events = ids.length
     ? await db.prepare(`SELECT order_id, at, actor, kind FROM order_events WHERE order_id IN (${ids.map(() => '?').join(',')}) ORDER BY id`).bind(...ids).all<any>()
     : { results: [] as any[] };
-  return c.json({
-    today,
-    orders: orders.results.map((o) => ({
-      id: o.id,
-      channel: o.channel,
-      source: o.source ?? null,
-      type: o.type,
-      slot: o.slot,
-      table: o.table_id ? tableTitle({ id: o.table_id, zone: tableZones.get(o.table_id) || 'hall' }) : null,
-      billId: o.bill_id,
-      status: o.status,
-      paymentMethod: o.payment_method,
-      paymentStatus: o.payment_status,
-      paymentReportedAt: o.payment_reported_at,
-      guestStatus: guestStatus(o),
-      subtotal: o.subtotal,
-      deliveryFee: o.delivery_fee,
-      deliveryAddress: o.delivery_address,
-      deliveryKm: o.delivery_km,
-      deliveryMap: o.delivery_lat != null ? mapLink({ lat: o.delivery_lat, lng: o.delivery_lng }) : null,
-      deliveryPhotoAt: o.delivery_photo_at ?? null,
-      total: o.total,
-      guestName: o.guest_name,
-      guestPhone: o.guest_phone,
-      inTelegram: !!o.tg_user_id,
-      comment: o.comment,
-      createdAt: o.created_at,
-      acceptedAt: o.accepted_at ?? null,
-      steps: buildTimeline(o, events.results.filter((e) => e.order_id === o.id), loc!.tz_offset_min),
-      items: items.results
-        .filter((i) => i.order_id === o.id)
-        .map((i) => ({ name: i.name, qty: i.qty, options: JSON.parse(i.options).map((x: any) => x.name), lineTotal: i.line_total })),
-    })),
-  });
-});
+  return rows.map((o) => ({
+    id: o.id,
+    channel: o.channel,
+    source: o.source ?? null,
+    type: o.type,
+    slot: o.slot,
+    table: o.table_id ? tableTitle({ id: o.table_id, zone: tableZones.get(o.table_id) || 'hall' }) : null,
+    billId: o.bill_id,
+    status: o.status,
+    paymentMethod: o.payment_method,
+    paymentStatus: o.payment_status,
+    paymentReportedAt: o.payment_reported_at,
+    guestStatus: guestStatus(o),
+    subtotal: o.subtotal,
+    deliveryFee: o.delivery_fee,
+    deliveryAddress: o.delivery_address,
+    deliveryKm: o.delivery_km,
+    deliveryMap: o.delivery_lat != null ? mapLink({ lat: o.delivery_lat, lng: o.delivery_lng }) : null,
+    deliveryPhotoAt: o.delivery_photo_at ?? null,
+    total: o.total,
+    guestName: o.guest_name,
+    guestPhone: o.guest_phone,
+    inTelegram: !!o.tg_user_id,
+    comment: o.comment,
+    createdAt: o.created_at,
+    acceptedAt: o.accepted_at ?? null,
+    doneAt: o.done_at ?? null,
+    steps: buildTimeline(o, events.results.filter((e) => e.order_id === o.id), loc.tz_offset_min),
+    items: items.results
+      .filter((i) => i.order_id === o.id)
+      .map((i) => ({ name: i.name, qty: i.qty, options: JSON.parse(i.options).map((x: any) => x.name), lineTotal: i.line_total })),
+  }));
+}
 
 const STAFF_ACTIONS: Action[] = ['accept', 'confirm_payment', 'start_cooking', 'mark_ready', 'complete', 'cancel'];
 
