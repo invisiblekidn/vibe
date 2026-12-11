@@ -313,21 +313,25 @@ export function staffAlertText(event: string, o: OrderForText): string | null {
   return null;
 }
 
+/** Адрес ресторана в приветствии — ссылка на Google Карты (текст в HTML, parse_mode: 'HTML'). */
+export const MAPS_URL = 'https://maps.app.goo.gl/vseVotHW6ftaKoui8';
+const ADDR_LINK = `📍 <a href="${MAPS_URL}">25 Nguyễn Đình Chiểu, Bắc Nha Trang</a>`;
+
 export const WELCOME_L: Record<Lang, string> = {
   ru:
     'Здравствуйте! Это семейный ресторан VIBE в Нячанге 🌿\n\n' +
     'Здесь можно заказать заранее: с собой, к своему приходу или с доставкой по зданию «Наполеон».\n\n' +
-    'Работаем ежедневно 9:00–22:00.\n25 Nguyễn Đình Chiểu, Bắc Nha Trang\n\n' +
+    'Работаем ежедневно 9:00–22:00.\n' + ADDR_LINK + '\n\n' +
     'Если хотите что-то спросить, просто напишите сюда, ответит администратор.',
   vi:
     'Xin chào! Đây là nhà hàng gia đình VIBE ở Nha Trang 🌿\n\n' +
     'Bạn có thể đặt món trước: mang đi, chuẩn bị sẵn khi bạn đến hoặc giao trong tòa Napoleon.\n\n' +
-    'Mở cửa hằng ngày 9:00–22:00.\n25 Nguyễn Đình Chiểu, Bắc Nha Trang\n\n' +
+    'Mở cửa hằng ngày 9:00–22:00.\n' + ADDR_LINK + '\n\n' +
     'Nếu bạn có câu hỏi, cứ nhắn vào đây, quản lý sẽ trả lời.',
   en:
     'Hello! This is VIBE, a family restaurant in Nha Trang 🌿\n\n' +
     'Order ahead here: takeaway, ready for your visit or delivery within the Napoleon building.\n\n' +
-    'Open daily 9:00–22:00.\n25 Nguyễn Đình Chiểu, Bắc Nha Trang\n\n' +
+    'Open daily 9:00–22:00.\n' + ADDR_LINK + '\n\n' +
     'If you have a question, just write here and the manager will reply.',
 };
 export const WELCOME = WELCOME_L.ru;

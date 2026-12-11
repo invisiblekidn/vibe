@@ -365,7 +365,7 @@ async function onPrivate(env: TgEnv, m: any, baseUrl: string) {
         return;
       }
     }
-    await tg(env, 'sendMessage', { chat_id: userId, text: WELCOME_L[lang], reply_markup: kb([...menuButton(baseUrl, lang), ...(await welcomeRows(env, userId, lang))]) });
+    await tg(env, 'sendMessage', { chat_id: userId, text: WELCOME_L[lang], parse_mode: 'HTML', link_preview_options: { is_disabled: true }, reply_markup: kb([...menuButton(baseUrl, lang), ...(await welcomeRows(env, userId, lang))]) });
     // Постоянные кнопки внизу чата: блюдо дня, быстрый заказ, повтор — не теряются, когда приветствие уходит вверх.
     await tg(env, 'sendMessage', { chat_id: userId, text: qt(lang, 'kbHint'), reply_markup: quickKeyboard(lang) });
     return;
