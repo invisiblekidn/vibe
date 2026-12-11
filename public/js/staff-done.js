@@ -4,7 +4,7 @@
 // «Статистика» — для владельца: выручка за день / неделю / месяц, скорость реакции и кухни,
 //   популярные и редкие блюда, часы и дни недели, каналы и оплата, постоянные гости.
 
-const done = { view: 'orders', kind: 'all', list: null, next: null, at: 0, busy: false, open: new Set(), days: 30, stats: {}, today: '' };
+const done = { view: 'orders', kind: 'all', list: null, next: null, at: 0, busy: false, open: new Set(), days: 30, stats: {}, today: '', neverOpen: false };
 
 const TYPE_SHORT = { pickup: 'С собой', visit: 'К визиту', delivery: 'Доставка', table: 'Стол' };
 const PAY_NAME = { qr: 'QR-перевод', cash: 'Наличные', bill: 'По счёту стола' };
@@ -215,7 +215,7 @@ function doneStatsRender() {
     <section class="card st-sec">
       <h3>🐢 Заказывают редко</h3>
       ${s.dishes.rare.length ? `<ul class="st-list">${s.dishes.rare.map((d) => `<li><span>${esc(d.name)}</span><b>${d.qty} шт</b></li>`).join('')}</ul>` : '<p class="muted">Пока нечего показать.</p>'}
-      <details class="st-never"><summary><b>Ни разу не заказали ${periodName}: ${s.dishes.never.length} из ${s.dishes.menuSize}</b></summary>
+      <details class="st-never"${done.neverOpen ? ' open' : ''}><summary><b>Ни разу не заказали ${periodName}: ${s.dishes.never.length} из ${s.dishes.menuSize}</b></summary>
         ${Object.entries(neverByCat).map(([cat, names]) => `<p><b>${esc(cat)}:</b> ${names.map(esc).join(', ')}</p>`).join('') || '<p class="muted">Заказывали всё меню.</p>'}
       </details>
       <p class="muted st-note">Кандидаты, чтобы переснять фото, переписать описание, предложить официантам или убрать из меню.</p>
@@ -247,6 +247,9 @@ function doneStatsRender() {
     </section>
     <p class="muted st-note">Выручка — сумма выданных заказов (подано, доставлено, выдано); отменённые не входят. Заказ относится к дню, когда его выдали или отменили.</p>`;
 }
+
+// Раскрытый список «Ни разу не заказали» остаётся раскрытым при обновлении и смене периода.
+root.addEventListener('toggle', (e) => { if (e.target.matches && e.target.matches('.st-never')) done.neverOpen = e.target.open; }, true);
 
 root.addEventListener('click', (e) => {
   const v = e.target.closest('[data-dv]');

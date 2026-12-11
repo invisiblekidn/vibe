@@ -291,7 +291,7 @@ async function load(flash = '') {
 function start() {
   load();
   clearTimeout(timer);
-  const tick = () => { timer = setTimeout(async () => { if (!document.querySelector('[data-sure]') && filter !== 'bot' && filter !== 'stop' && !(filter === 'delivery' && dset.dirty)) await load(); tick(); }, 15000); };
+  const tick = () => { timer = setTimeout(async () => { if (!document.querySelector('[data-sure]') && filter !== 'bot' && filter !== 'stop' && filter !== 'done' && !(filter === 'delivery' && dset.dirty)) await load(); tick(); }, 15000); };
   tick();
 }
 
