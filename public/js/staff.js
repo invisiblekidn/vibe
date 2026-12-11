@@ -175,10 +175,7 @@ function render(flash = '') {
     stopLoad();
   }
   if (filter === 'delivery') deliveryMount();
-  if (filter === 'done') {
-    if (done.data && done.data.day === done.day) doneRender();
-    if (!done.data || done.day === done.data.today) doneLoad();
-  }
+  if (filter === 'done') doneMount();
 }
 
 function orderCard(o, compact = false) {

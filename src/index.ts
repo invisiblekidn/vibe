@@ -5,6 +5,7 @@ import { OrderError, priceCart, type CartItemInput } from './lib/pricing';
 import { checkSlot, orderableDays, slotsForDay, toLocal, type OrderType } from './lib/time';
 import { CASH_MAX, guestStatus, type Action, type OrderState } from './lib/status';
 import { buildTimeline } from './lib/timeline';
+import { buildStats } from './lib/stats';
 import { SESSION_COOKIE, makeSession, pinMatches, readSession } from './auth';
 import { escHtml, fmtVnd as fmtVndPlain, verifyInitData } from './lib/telegram';
 import { handleUpdate, notifyBillEvent, notifyDeliveryPhoto, notifyOrderEvent, notifyTableCall, tg, type TgEnv } from './bot';
@@ -380,34 +381,59 @@ app.get('/api/staff/orders', async (c) => {
   return c.json({ today, orders: await staffOrdersJson(db, loc!, orders.results) });
 });
 
-// Завершённые: выданные гостям и отменённые заказы за выбранный день (по местному времени завершения).
+const DONE_SQL = `SELECT o.*, COALESCE((SELECT MAX(e.at) FROM order_events e WHERE e.order_id = o.id AND e.kind IN ('completed','cancelled')), o.updated_at) AS done_at
+  FROM orders o WHERE o.location_id = ? AND o.status IN ('completed','cancelled')`;
+
+// Завершённые: выданные гостям и отменённые заказы подряд, свежие сверху. Порциями по 50 («Показать ещё»).
 app.get('/api/staff/orders/done', async (c) => {
   const db = c.env.DB;
   const loc = await getLocation(db, c.env.LOCATION_ID);
-  const today = toLocal(nowMs(), loc!.tz_offset_min).day;
-  const q = c.req.query('day') || today;
-  const day = /^\d{4}-\d{2}-\d{2}$/.test(q) ? q : today;
-  const from = Date.parse(`${day}T00:00:00Z`) - loc!.tz_offset_min * 60_000;
+  const before = c.req.query('before') || '9999';
+  const beforeId = Number(c.req.query('beforeId') || 1e12);
+  const kind = c.req.query('kind');
+  const st = kind === 'completed' || kind === 'cancelled' ? kind : null;
+  const limit = 50;
   const rows = await db
     .prepare(
-      `SELECT * FROM (
-         SELECT o.*, COALESCE((SELECT MAX(e.at) FROM order_events e WHERE e.order_id = o.id AND e.kind IN ('completed','cancelled')), o.updated_at) AS done_at
-           FROM orders o WHERE o.location_id = ? AND o.status IN ('completed','cancelled')
-       ) WHERE done_at >= ? AND done_at < ? ORDER BY done_at DESC, id DESC LIMIT 300`,
+      `SELECT * FROM (${DONE_SQL}) WHERE (done_at < ? OR (done_at = ? AND id < ?)) ${st ? 'AND status = ?' : ''}
+       ORDER BY done_at DESC, id DESC LIMIT ${limit + 1}`,
     )
-    .bind(loc!.id, new Date(from).toISOString(), new Date(from + 24 * 3600_000).toISOString())
+    .bind(...[loc!.id, before, before, beforeId, ...(st ? [st] : [])])
     .all<any>();
-  // Самый ранний день, за который есть завершённые заказы, — чтобы не листать в пустоту.
-  const first = await db
-    .prepare(`SELECT MIN(created_at) AS at FROM orders WHERE location_id = ? AND status IN ('completed','cancelled')`)
-    .bind(loc!.id)
-    .first<{ at: string | null }>();
+  const page = rows.results.slice(0, limit);
+  const last = page[page.length - 1];
   return c.json({
-    today,
-    day,
-    firstDay: first?.at ? toLocal(Date.parse(first.at), loc!.tz_offset_min).day : today,
-    orders: await staffOrdersJson(db, loc!, rows.results),
+    today: toLocal(nowMs(), loc!.tz_offset_min).day,
+    orders: await staffOrdersJson(db, loc!, page),
+    next: rows.results.length > limit && last ? { before: last.done_at, beforeId: last.id } : null,
   });
+});
+
+// Статистика для владельца: выручка, скорость, блюда, часы, гости.
+app.get('/api/staff/stats', async (c) => {
+  const db = c.env.DB;
+  const loc = await getLocation(db, c.env.LOCATION_ID);
+  const days = [1, 7, 30, 90, 0].includes(Number(c.req.query('days'))) ? Number(c.req.query('days')) : 30;
+  const [orders, items, events, dishes] = await Promise.all([
+    db.prepare(DONE_SQL).bind(loc!.id).all<any>(),
+    db.prepare(`SELECT i.order_id, i.dish_id, i.name, i.qty, i.line_total FROM order_items i JOIN orders o ON o.id = i.order_id
+                WHERE o.location_id = ? AND o.status = 'completed'`).bind(loc!.id).all<any>(),
+    db.prepare(`SELECT e.order_id, e.at, e.actor, e.kind FROM order_events e JOIN orders o ON o.id = e.order_id
+                WHERE o.location_id = ? AND o.status IN ('completed','cancelled')`).bind(loc!.id).all<any>(),
+    db.prepare(`SELECT d.id, d.name, c.name AS cat FROM dishes d JOIN categories c ON c.id = d.category_id WHERE d.active = 1 ORDER BY c.sort, d.sort`).all<any>(),
+  ]);
+  const ru = (j: string) => { try { const n = JSON.parse(j); return n.ru || n.en || ''; } catch { return j; } };
+  return c.json(
+    buildStats({
+      orders: orders.results,
+      items: items.results,
+      events: events.results,
+      dishes: dishes.results.map((d) => ({ id: d.id, name: ru(d.name), category: ru(d.cat) })),
+      nowMs: nowMs(),
+      tz: loc!.tz_offset_min,
+      days,
+    }),
+  );
 });
 
 /** Заказы для панели: позиции, шаги со временем, адрес доставки. */
