@@ -82,14 +82,27 @@ function actionsFor(o) {
 
 /** Шаги заказа со временем (Нячанг) и кто нажал. Те же, что в группе сотрудников. */
 const plusText = (m) => (m < 60 ? `+${m} мин` : `+${Math.floor(m / 60)} ч ${String(m % 60).padStart(2, '0')} мин`);
+/** Минут от поступления до выдачи (null, пока не выдан). */
+function totalOf(steps) {
+  const a = steps.find((s) => s.kind === 'created');
+  const b = steps.find((s) => s.kind === 'completed');
+  return a && b ? Math.max(0, Math.round((Date.parse(b.at) - Date.parse(a.at)) / 60000)) : null;
+}
+/** Время реакции: минут от поступления до первого действия сотрудника (принял, подтвердил оплату, на кухню…). */
+function reactMinutes(o) {
+  const steps = o.steps || [];
+  const a = steps.find((s) => s.kind === 'created');
+  const b = steps.find((s) => s.kind === 'accepted') || steps.find((s) => s.who && s.kind !== 'created');
+  return a && b ? Math.max(0, Math.round((Date.parse(b.at) - Date.parse(a.at)) / 60000)) : null;
+}
 function stepsBlock(o) {
   const steps = o.steps || [];
   if (!steps.length) return '';
-  const a = steps.find((s) => s.kind === 'created');
-  const b = steps.find((s) => s.kind === 'completed');
-  const total = a && b ? Math.max(0, Math.round((Date.parse(b.at) - Date.parse(a.at)) / 60000)) : null;
+  const total = totalOf(steps);
+  const react = reactMinutes(o);
+  const waiting = react === null && !['completed', 'cancelled'].includes(o.status) && steps[0].kind === 'created' ? minutesSince(steps[0].at) : null;
   return `<div class="steps">
-    <div class="steps-h">⏱ Шаги заказа</div>
+    <div class="steps-h">⏱ Шаги заказа${react !== null ? ` <span class="st-react">⚡ принят за ${plusText(react).slice(1)}</span>` : waiting !== null ? ` <span class="st-react wait">ждёт реакции ${plusText(waiting).slice(1)}</span>` : ''}</div>
     <ol>${steps.map((s) => `<li><span class="st-i">${s.icon}</span><b class="st-t">${esc(s.time)}</b><span class="st-l">${esc(s.label)}${s.who ? ` · <span class="st-w">${esc(s.who)}</span>` : ''}</span>${s.plus !== null ? `<span class="st-p">${plusText(s.plus)}</span>` : ''}</li>`).join('')}</ol>
     ${total !== null ? `<div class="st-tot">Всего от поступления до выдачи: <b>${plusText(total).slice(1)}</b></div>` : ''}
   </div>`;
@@ -127,6 +140,11 @@ function render(flash = '') {
   const list = orders.filter((o) =>
     filter === 'active' ? isActive(o) : filter === 'check' ? o.paymentStatus === 'reported' && isActive(o) && o.type !== 'table' : filter === 'kitchen' ? o.status === 'cooking' : true,
   );
+  // «Все»: сначала заказы в работе (по времени), ниже завершённые за сегодня — свежие сверху.
+  if (filter === 'all') {
+    const fin = (o) => (o.steps || []).find((s) => s.kind === 'completed' || s.kind === 'cancelled')?.at || o.createdAt;
+    list.sort((a, b) => (isActive(a) === isActive(b) ? (isActive(a) ? 0 : fin(b).localeCompare(fin(a))) : isActive(a) ? -1 : 1));
+  }
   const nDelivery = orders.filter((o) => o.type === 'delivery' && isActive(o)).length;
   const nCheck = orders.filter((o) => o.paymentStatus === 'reported' && isActive(o) && o.type !== 'table').length;
   const nCalls = tables.reduce((s, t) => s + t.calls.length, 0);
@@ -137,13 +155,14 @@ function render(flash = '') {
       <button class="chip" data-f="tables" aria-pressed="${filter === 'tables'}">Столы${nCalls + nBillCheck ? ` · 🔔 ${nCalls + nBillCheck}` : ''}</button>
       <button class="chip" data-f="kitchen" aria-pressed="${filter === 'kitchen'}">Кухня · ${orders.filter((o) => o.status === 'cooking').length}</button>
       <button class="chip" data-f="check" aria-pressed="${filter === 'check'}">Проверить оплату · ${nCheck}</button>
-      <button class="chip" data-f="all" aria-pressed="${filter === 'all'}">Все</button>
+      <button class="chip" data-f="all" aria-pressed="${filter === 'all'}">Все · ${orders.length}</button>
+      <button class="chip" data-f="done" aria-pressed="${filter === 'done'}">Завершённые</button>
       <button class="chip" data-f="bot" aria-pressed="${filter === 'bot'}">Бот</button>
       <button class="chip" data-f="delivery" aria-pressed="${filter === 'delivery'}">Доставка${nDelivery ? ` · ${nDelivery}` : ''}</button>
       <button class="chip" data-f="stop" aria-pressed="${filter === 'stop'}">Стоп-лист</button>
     </div>
     ${flash ? `<p class="alert warn" style="margin:0">${esc(flash)}</p>` : ''}
-    ${filter === 'bot' ? botTab() : filter === 'stop' ? stopTab() : filter === 'delivery' ? deliveryTab(orders.filter((o) => o.type === 'delivery' && isActive(o))) : filter === 'tables' ? renderTables() : `
+    ${filter === 'done' ? doneTab() : filter === 'bot' ? botTab() : filter === 'stop' ? stopTab() : filter === 'delivery' ? deliveryTab(orders.filter((o) => o.type === 'delivery' && isActive(o))) : filter === 'tables' ? renderTables() : `
     ${list.length ? '' : '<p class="muted">Заказов нет.</p>'}
     ${list.map((o) => orderCard(o)).join('')}`}
   </div>`;
@@ -156,6 +175,10 @@ function render(flash = '') {
     stopLoad();
   }
   if (filter === 'delivery') deliveryMount();
+  if (filter === 'done') {
+    if (done.data && done.data.day === done.day) doneRender();
+    if (!done.data || done.day === done.data.today) doneLoad();
+  }
 }
 
 function orderCard(o, compact = false) {
@@ -163,10 +186,11 @@ function orderCard(o, compact = false) {
   const [pc, pt] = payPill(o);
   const waited = o.paymentStatus === 'reported' ? minutesSince(o.paymentReportedAt) : 0;
   const kitchenOnly = filter === 'kitchen';
-  return `<article class="card ord${(!isTable && o.paymentStatus === 'reported') || (isTable && o.status === 'new') ? ' attn' : ''}">
-    <div class="top"><span class="no">№ ${o.id}</span><span>${isTable ? `<b>${esc(o.table || 'Стол')}</b> · ${minutesSince(o.createdAt)} мин назад` : `${typeLabel(o.type)} · <b>${esc(slotLabel(o.slot, today))}</b>`}</span></div>
-    ${compact ? '' : `<div style="display:flex;gap:6px;flex-wrap:wrap"><span class="pill ${pc}">${pt}</span><span class="pill ${isTable && o.status === 'new' ? 'warn' : 'mute'}">${kitchenLabel(o)}</span><span class="pill mute">${o.channel === 'site' ? 'Сайт' : o.channel === 'telegram' ? 'Telegram' : o.channel === 'table' ? 'QR на столе' : esc(o.channel)}</span>${o.source === 'chat' ? '<span class="pill mute">⚡ из чата бота</span>' : ''}</div>`}
-    ${!isTable && o.paymentStatus === 'reported' ? `<p class="hint" style="margin:0">Гость нажал «Я оплатил» ${waited} мин назад. Подтверждайте, только когда увидите <b>${fmt(o.total)}</b> в банке (в комментарии должен быть № ${o.id}).${waited >= 30 ? ' <b>Прошло 30 минут: свяжитесь с гостем.</b>' : ''}</p>` : ''}
+  const closed = o.status === 'completed' || o.status === 'cancelled';
+  return `<article class="card ord${closed ? ` closed ${o.status}` : (!isTable && o.paymentStatus === 'reported') || (isTable && o.status === 'new') ? ' attn' : ''}">
+    <div class="top"><span class="no">№ ${o.id}</span><span>${isTable ? `<b>${esc(o.table || 'Стол')}</b> · ${closed ? `заказ в ${esc(o.steps?.[0]?.time || '')}` : `${minutesSince(o.createdAt)} мин назад`}` : `${typeLabel(o.type)} · <b>${esc(slotLabel(o.slot, today || o.slot.slice(0, 10)))}</b>`}</span></div>
+    ${compact ? '' : `<div style="display:flex;gap:6px;flex-wrap:wrap"><span class="pill ${pc}">${pt}</span><span class="pill ${o.status === 'completed' ? 'ok' : o.status === 'cancelled' ? 'bad' : isTable && o.status === 'new' ? 'warn' : 'mute'}">${o.status === 'completed' ? '✔️ ' : o.status === 'cancelled' ? '✖️ ' : ''}${kitchenLabel(o)}</span><span class="pill mute">${o.channel === 'site' ? 'Сайт' : o.channel === 'telegram' ? 'Telegram' : o.channel === 'table' ? 'QR на столе' : esc(o.channel)}</span>${o.source === 'chat' ? '<span class="pill mute">⚡ из чата бота</span>' : ''}</div>`}
+    ${!closed && !isTable && o.paymentStatus === 'reported' ? `<p class="hint" style="margin:0">Гость нажал «Я оплатил» ${waited} мин назад. Подтверждайте, только когда увидите <b>${fmt(o.total)}</b> в банке (в комментарии должен быть № ${o.id}).${waited >= 30 ? ' <b>Прошло 30 минут: свяжитесь с гостем.</b>' : ''}</p>` : ''}
     ${kitchenOnly ? '' : deliveryBlock(o)}
     <ul>${o.items.map((i) => `<li>${i.qty} × ${esc(i.name)}${i.options.length ? ` <span class="muted">(${esc(i.options.join(', '))})</span>` : ''}</li>`).join('')}</ul>
     ${kitchenOnly || compact ? '' : `<div class="line tot" style="margin:0"><span>${o.paymentMethod === 'cash' && o.paymentStatus === 'unpaid' ? '💵 Взять наличными' : 'Сумма'}</span><span>${fmt(o.total)}</span></div>`}
