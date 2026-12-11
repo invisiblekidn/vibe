@@ -132,6 +132,12 @@ async function init() {
     : `${regular}\n${t('factHoursToday', { to: hh(m.location.close) })}`;
   $('#f-hours').style.whiteSpace = 'pre-line';
   $('#f-addr').textContent = m.location.address;
+  // В Telegram Mini App внешнюю ссылку открываем через Telegram (откроет Google Карты или браузер).
+  $('#f-addr').addEventListener('click', (e) => {
+    if (!TGW || !TGW.openLink) return;
+    e.preventDefault();
+    TGW.openLink(e.currentTarget.href);
+  });
   renderMenu();
   renderCartbar();
   // Из чата бота «🛵 Доставка»: сразу корзина с выбранной доставкой.
