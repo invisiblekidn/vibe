@@ -150,6 +150,24 @@ function colChart(rows, { value, label, tip, every = 1, cls = '' }) {
 /** Горизонтальная полоса доли. */
 const hbar = (v, max) => `<span class="hb"><i style="width:${max ? Math.max(2, (v / max) * 100) : 0}%"></i></span>`;
 
+/** «Гости бота»: кто заходил в Telegram-бота (без сотрудников). Не зависит от выбранного периода. */
+function botGuestsSection(b, dd) {
+  return `<section class="card st-sec">
+      <h3>🤖 Гости бота</h3>
+      <div class="st-kpis">
+        <div><b>${b.total}</b><span>всего заходили в бота</span></div>
+        <div><b>${b.new7}</b><span>новых за 7 дней${b.newToday ? ` (сегодня ${b.newToday})` : ''}</span></div>
+        <div><b>${b.new30}</b><span>новых за 30 дней</span></div>
+        <div><b>${b.active7}</b><span>заходили за 7 дней</span></div>
+        <div><b>${b.active30}</b><span>заходили за 30 дней</span></div>
+        <div><b>${b.ordered}${b.total ? ` <small>(${b.orderedShare}%)</small>` : ''}</b><span>сделали заказ</span></div>
+      </div>
+      <h4>Новые гости по дням <small class="muted">последние 30 дней</small></h4>
+      ${colChart(b.daily, { value: (d) => d.new, label: (d) => dd(d.day), tip: (d) => `${dd(d.day)}: новых ${d.new}, заходили ${d.active}`, every: 5, cls: 'short' })}
+      <p class="muted st-note">Считаем всех, кто написал боту, нажал «Старт» или кнопку, или открыл меню из Telegram. Сотрудники из группы не входят. До 12.12 бот помнил только последний заход, поэтому дни заходов до этой даты неполные.</p>
+    </section>`;
+}
+
 function doneStatsRender() {
   const box = root.querySelector('#done-body');
   const st = done.stats[done.days];
@@ -245,6 +263,7 @@ function doneStatsRender() {
       ${s.guests.top.length ? `<h4>Постоянные гости</h4><ul class="st-list">${s.guests.top.map((g) => `<li><span>${esc(g.name)}</span><b>${plural(g.orders, 'заказ', 'заказа', 'заказов')}</b><small class="muted">${fmt(g.revenue)}</small></li>`).join('')}</ul>` : ''}
       <p class="muted st-note">Гостей за столом по QR не считаем: телефон там не спрашиваем.</p>
     </section>
+    ${s.bot ? botGuestsSection(s.bot, dd) : ''}
     <p class="muted st-note">Выручка — сумма выданных заказов (подано, доставлено, выдано); отменённые не входят. Заказ относится к дню, когда его выдали или отменили.</p>`;
 }
 

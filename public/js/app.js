@@ -102,6 +102,11 @@ function saveCart() {
 
 async function init() {
   await tgReady();
+  // Счётчик «Гости бота»: меню открыто из Telegram (один раз за открытие окна).
+  if (TGW && !sessionStorage.getItem('vibe_tg_seen')) {
+    sessionStorage.setItem('vibe_tg_seen', '1');
+    fetch('/api/tg/seen', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ initData: TGW.initData }) }).catch(() => {});
+  }
   const tgUser = TGW && TGW.initDataUnsafe && TGW.initDataUnsafe.user;
   if (tgUser && !state.guest.name) state.guest.name = [tgUser.first_name, tgUser.last_name].filter(Boolean).join(' ');
   try {
