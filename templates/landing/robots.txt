@@ -1,0 +1,3 @@
+# Demo: hidden from search until the owner approves
+User-agent: *
+Disallow: /
