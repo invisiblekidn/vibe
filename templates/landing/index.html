@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- TEMPLATE: русский текст по умолчанию живёт прямо в HTML. EN и VI — в app.js (объект T). -->
+<title>Название бизнеса — что это и где, Нячанг</title>
+<meta name="description" content="Одна фраза о бизнесе: что предлагает, где находится, часы работы. 140–160 символов.">
+<!-- DEMO: три признака демо-режима (эта строка, _headers, robots.txt). Убрать все три при запуске. -->
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1f1611">
+<link rel="canonical" href="https://SITE.pages.dev/">
+<link rel="alternate" hreflang="ru" href="https://SITE.pages.dev/?lang=ru">
+<link rel="alternate" hreflang="en" href="https://SITE.pages.dev/?lang=en">
+<link rel="alternate" hreflang="vi" href="https://SITE.pages.dev/?lang=vi">
+<link rel="alternate" hreflang="x-default" href="https://SITE.pages.dev/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Название бизнеса — коротко, Нячанг">
+<meta property="og:description" content="Коротко: главное преимущество и часы работы.">
+<meta property="og:image" content="https://SITE.pages.dev/img/og.jpg">
+<meta property="og:url" content="https://SITE.pages.dev/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- Шрифты с кириллицей И вьетнамскими диакритиками. Проверить VI-версию глазами. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Manrope:wght@400;500;700;800&display=swap">
+<link rel="stylesheet" href="styles.css?v=1">
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"LocalBusiness",
+  "name":"Название бизнеса",
+  "description":"One sentence in English about the business.",
+  "image":"https://SITE.pages.dev/img/og.jpg",
+  "url":"https://SITE.pages.dev/",
+  "address":{"@type":"PostalAddress","streetAddress":"Street, number","addressLocality":"Nha Trang","addressRegion":"Khánh Hòa","addressCountry":"VN"},
+  "geo":{"@type":"GeoCoordinates","latitude":12.2388,"longitude":109.1967},
+  "hasMap":"https://maps.app.goo.gl/XXXX",
+  "openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],"opens":"09:00","closes":"21:00"}]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+  <header class="top pad">
+    <a class="logo" href="#top" aria-label="Business Name">LOGO<b>.</b></a>
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" data-l="ru" aria-pressed="true">RU</button>
+      <button type="button" data-l="en" aria-pressed="false">EN</button>
+      <button type="button" data-l="vi" aria-pressed="false">VI</button>
+    </div>
+  </header>
+
+  <main id="top">
+    <div class="hero">
+      <!-- Главное фото или видео клиента. Видео: autoplay muted loop playsinline + poster. -->
+      <img class="cover" src="img/hero.svg" width="1080" height="1350" alt="Главное фото" data-ia="a-hero">
+      <div class="band pad">
+        <h1 data-i="h1">Главное обещание в 4–7 словах</h1>
+        <p class="sub" data-i="sub">Что это · где · часы работы</p>
+      </div>
+    </div>
+
+    <div class="cta pad">
+      <a class="btn main" href="#book" data-i="book">Записаться</a>
+      <a class="btn alt" href="#offer" data-i="see">Услуги и цены</a>
+    </div>
+
+    <div class="facts">
+      <!-- Три факта, которые проверены по Google-карточке или у владельца. Не выдумывать. -->
+      <div><b>5.0</b><span data-i="f1">на Google Картах</span></div>
+      <div><b>10</b><span data-i="f2">лет работы</span></div>
+      <div><b>21:00</b><span data-i="f3">открыто до</span></div>
+    </div>
+
+    <section id="offer" class="pad">
+      <span class="kick" data-i="o-k">Услуги</span>
+      <h2 data-i="o-h">Что мы делаем</h2>
+      <ul class="list">
+        <li><div><b data-i="o1">Услуга 1</b><span data-i="o1p">Короткое описание</span></div><em data-i="p1">от 200k ₫</em></li>
+        <li><div><b data-i="o2">Услуга 2</b><span data-i="o2p">Короткое описание</span></div><em data-i="p2">от 300k ₫</em></li>
+        <li><div><b data-i="o3">Услуга 3</b><span data-i="o3p">Короткое описание</span></div><em data-i="p3">от 500k ₫</em></li>
+      </ul>
+      <p class="note" data-i="o-n">Цены ориентировочные, точную стоимость подскажем в чате.</p>
+    </section>
+
+    <section id="gallery" class="pad">
+      <span class="kick" data-i="g-k">Атмосфера</span>
+      <h2 data-i="g-h">Как у нас</h2>
+      <div class="gallery">
+        <img src="img/hero.svg" width="800" height="800" loading="lazy" alt="Фото 1" data-ia="a-g1">
+        <img src="img/hero.svg" width="800" height="800" loading="lazy" alt="Фото 2" data-ia="a-g2">
+      </div>
+    </section>
+
+    <section id="reviews" class="pad">
+      <span class="kick" data-i="r-k">Отзывы Google</span>
+      <div class="rating"><b>5.0</b><span class="stars" aria-hidden="true">★★★★★</span><span data-i="r-s">N отзывов</span></div>
+      <!-- Только настоящие отзывы с Google-карточки, перевод — смысловой, без приукрашивания. -->
+      <blockquote data-i="r1">«Цитата из настоящего отзыва.»</blockquote>
+      <blockquote data-i="r2">«Ещё одна цитата.»</blockquote>
+      <a class="more" href="https://maps.app.goo.gl/XXXX" target="_blank" rel="noopener" data-i="r-all">Все отзывы на Google Картах →</a>
+    </section>
+
+    <section id="book" class="pad">
+      <span class="kick" data-i="b-k">Запись</span>
+      <h2 data-i="b-h">Оставить заявку</h2>
+      <form id="bookForm" class="form" novalidate>
+        <label><span data-i="fd">Дата</span><input type="date" name="date" id="fDate" required></label>
+        <label><span data-i="ft">Время</span><select name="time" id="fTime"></select></label>
+        <label><span data-i="fs">Услуга</span><select name="service">
+          <option data-i="o1">Услуга 1</option><option data-i="o2">Услуга 2</option><option data-i="o3">Услуга 3</option>
+        </select></label>
+        <label><span data-i="fn">Имя</span><input type="text" name="name" autocomplete="name" required></label>
+        <label class="wide"><span data-i="fc">Пожелания</span><input type="text" name="note" data-ip="fcp" placeholder="Например: первый визит"></label>
+        <p class="wide note" data-i="fsend">Отправьте заявку удобным способом, мы ответим в мессенджере:</p>
+        <div class="wide send" id="sendButtons"></div>
+        <p class="wide status" id="bookStatus" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <section id="contacts" class="pad">
+      <span class="kick" data-i="c-k">Контакты</span>
+      <p class="addr" translate="no">12 Trần Phú, Nha Trang</p>
+      <a class="btn alt" href="https://maps.app.goo.gl/XXXX" target="_blank" rel="noopener" data-i="c-map">Открыть в Google Картах</a>
+      <div class="contacts" id="contactList"></div>
+      <p class="note" data-i="c-n">Каждый день 09:00–21:00.</p>
+    </section>
+  </main>
+
+  <footer class="pad">
+    <p data-i="foot">Короткий слоган</p>
+    <p class="note">© <span id="year"></span> Business Name</p>
+  </footer>
+
+  <nav class="dock pad" id="dock">
+    <a class="btn main" href="#book" data-i="dock">Записаться</a>
+  </nav>
+</div>
+<script src="app.js?v=1"></script>
+</body>
+</html>
