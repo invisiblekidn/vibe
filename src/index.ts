@@ -6,8 +6,9 @@ import { checkSlot, orderableDays, slotsForDay, toLocal, type OrderType } from '
 import { CASH_MAX, guestStatus, type Action, type OrderState } from './lib/status';
 import { buildTimeline } from './lib/timeline';
 import { buildStats } from './lib/stats';
+import { buildBotStats, trackBotGuest } from './lib/botguests';
 import { SESSION_COOKIE, makeSession, pinMatches, readSession } from './auth';
-import { escHtml, fmtVnd as fmtVndPlain, verifyInitData } from './lib/telegram';
+import { escHtml, fmtVnd as fmtVndPlain, parseStaffList, verifyInitData } from './lib/telegram';
 import { handleUpdate, notifyBillEvent, notifyDeliveryPhoto, notifyOrderEvent, notifyTableCall, tg, type TgEnv } from './bot';
 import { loadPicks, picksChangedText, savePicks, type PicksInput } from './quick';
 import { QUICK_MAX, QUICK_RECOMMENDED } from './lib/quick';
@@ -423,8 +424,22 @@ app.get('/api/staff/stats', async (c) => {
     db.prepare(`SELECT d.id, d.name, c.name AS cat FROM dishes d JOIN categories c ON c.id = d.category_id WHERE d.active = 1 ORDER BY c.sort, d.sort`).all<any>(),
   ]);
   const ru = (j: string) => { try { const n = JSON.parse(j); return n.ru || n.en || ''; } catch { return j; } };
-  return c.json(
-    buildStats({
+  const [bg, bv, bo] = await Promise.all([
+    db.prepare('SELECT user_id, first_seen, last_seen, starts, app_opens, staff FROM bot_guests').all<any>(),
+    db.prepare('SELECT user_id, day FROM bot_visits WHERE day >= ?').bind(toLocal(nowMs() - 40 * 86_400_000, loc!.tz_offset_min).day).all<any>(),
+    db.prepare(`SELECT DISTINCT tg_user_id AS id FROM orders WHERE tg_user_id IS NOT NULL AND status <> 'cancelled'`).all<any>(),
+  ]);
+  const bot = buildBotStats({
+    guests: bg.results,
+    visits: bv.results,
+    orderedIds: bo.results.map((r) => r.id),
+    staffIds: [...parseStaffList(c.env.TG_STAFF).keys()],
+    nowMs: nowMs(),
+    tz: loc!.tz_offset_min,
+  });
+  return c.json({
+    bot,
+    ...buildStats({
       orders: orders.results,
       items: items.results,
       events: events.results,
@@ -433,7 +448,16 @@ app.get('/api/staff/stats', async (c) => {
       tz: loc!.tz_offset_min,
       days,
     }),
-  );
+  });
+});
+
+// Меню открыто из Telegram (Mini App): отмечаем заход гостя в счётчике «Гости бота».
+app.post('/api/tg/seen', async (c) => {
+  const body = (await c.req.json().catch(() => null)) as { initData?: string } | null;
+  const user = await verifyInitData(String(body?.initData ?? ''), c.env.TG_BOT_TOKEN ?? '', nowMs());
+  if (!user) return c.json({ ok: false }, 401);
+  await trackBotGuest(c.env.DB, user, 'app', nowMs());
+  return c.json({ ok: true });
 });
 
 /** Заказы для панели: позиции, шаги со временем, адрес доставки. */

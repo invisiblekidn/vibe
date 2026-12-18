@@ -1,4 +1,5 @@
 // Telegram: вызовы Bot API, уведомления о заказах и обработка событий бота.
+import { markBotStaff, trackBotGuest } from './lib/botguests';
 import { getLocation } from './db';
 import { toLocal } from './lib/time';
 import type { Action } from './lib/status';
@@ -315,16 +316,22 @@ async function rememberPeople(env: TgEnv, users: any[]) {
 }
 
 export async function handleUpdate(env: TgEnv, u: any, baseUrl: string): Promise<void> {
-  if (u.callback_query) return onCallback(env, u.callback_query, baseUrl);
+  if (u.callback_query) {
+    // Кнопка в личном чате с ботом — тоже заход гостя.
+    if (u.callback_query.message?.chat?.type === 'private') await trackBotGuest(env.DB, u.callback_query.from, 'message');
+    return onCallback(env, u.callback_query, baseUrl);
+  }
   if (u.widget_query) return onWidgetQuery(env, u.widget_query, baseUrl);
   const m = u.message;
   if (!m || !m.chat) return;
   if (m.chat.type === 'private') {
     await rememberPeople(env, [m.from]);
+    await trackBotGuest(env.DB, m.from, typeof m.text === 'string' && m.text.trim().startsWith('/start') ? 'start' : 'message');
     return onPrivate(env, m, baseUrl);
   }
   if (m.chat.id === staffChat(env)) {
     await rememberPeople(env, [m.from, ...(m.new_chat_members || [])]);
+    await markBotStaff(env.DB, [m.from, ...(m.new_chat_members || [])].filter((x: any) => x?.id && !x.is_bot).map((x: any) => x.id));
     if (typeof m.text === 'string' && /^\/(guests|g)(@\w+)?$/.test(m.text)) return listGuests(env, m);
   }
   if (typeof m.text === 'string' && /^\/id(@\w+)?$/.test(m.text)) {
