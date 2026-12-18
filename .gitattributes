@@ -1,0 +1,5 @@
+# Сайт выкладывается с Windows-ПК: держим LF, чтобы файлы на сайте совпадали с репозиторием байт в байт.
+* text=auto eol=lf
+*.jpg binary
+*.png binary
+*.pdf binary
