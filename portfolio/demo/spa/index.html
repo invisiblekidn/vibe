@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mây Beauty — запись (демо)</title>
+<meta name="claude:search" content="Демо Telegram мини-приложения для записи в салон красоты: выбор услуги, мастера, дня и времени, подтверждение записи и сообщение от бота. Выглядит как экран внутри Telegram, на трёх языках RU, EN, VI. Пример для портфолио, салон вымышленный.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap&subset=cyrillic,vietnamese" rel="stylesheet">
+<style>
+/* VOICE: calm, caring salon; short friendly lines
+   IDEA: a Telegram mini app screen, steps stacked like a booking card
+   PICTURE: the working booking flow itself, with big time slots
+   COLOUR and TYPE: warm white, deep plum ink, rose accent, Telegram blue main button; Manrope
+   LAYOUT: one phone-width column centred, sticky main button at the bottom */
+:root{color-scheme:light dark;--bg:light-dark(#FBF7F5,#17121A);--card:light-dark(#FFFFFF,#221B26);--ink:light-dark(#2A1730,#F3E9F0);--mute:light-dark(#76657A,#B5A4B8);--line:light-dark(#EEE3E6,#33283A);--rose:#C8577A;--rose2:light-dark(#FBE7EE,#3A2230);--tg:#2AABEE}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif}
+.app{max-width:480px;margin:0 auto;min-height:100vh;padding-bottom:96px}
+.tgbar{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:10px 14px}
+.logo{width:36px;height:36px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#F3A3BB,var(--rose));display:grid;place-items:center;color:#fff;font-weight:800;font-size:14px;flex:none}
+.tgbar b{display:block;font-size:15px}.tgbar small{color:var(--mute);font-size:12px}
+.lang{margin-left:auto;display:flex;gap:2px}
+.lang button{border:0;background:transparent;color:var(--mute);font:800 12px Manrope,sans-serif;min-width:34px;min-height:34px;border-radius:8px;cursor:pointer}
+.lang button[aria-pressed=true]{background:var(--rose2);color:var(--rose)}
+.demo{font-size:12px;color:var(--mute);text-align:center;padding:6px 14px 0}
+h1{font-size:26px;line-height:1.1;margin:14px 16px 4px}
+.sub{color:var(--mute);margin:0 16px 10px;font-size:15px}
+section{margin:14px 12px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px}
+h2{font-size:15px;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+h2 i{font-style:normal;width:24px;height:24px;border-radius:50%;background:var(--rose);color:#fff;display:grid;place-items:center;font-size:12px}
+.opts{display:grid;gap:8px}
+.opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:transparent;border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;color:inherit;font:inherit;cursor:pointer;min-height:56px}
+.opt[aria-pressed=true]{border-color:var(--rose);background:var(--rose2)}
+.ic{width:38px;height:38px;border-radius:12px;background:var(--rose2);display:grid;place-items:center;flex:none}
+.ic svg{width:22px;height:22px;stroke:var(--rose);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.opt .n{font-weight:700;display:block}.opt .d{font-size:13px;color:var(--mute)}
+.opt .p{margin-left:auto;font-weight:800;white-space:nowrap;font-size:14px}
+.ava{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;flex:none}
+.days{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px}
+.day{flex:none;scroll-snap-align:start;width:56px;border:1.5px solid var(--line);border-radius:14px;background:transparent;color:inherit;font:inherit;padding:8px 0;cursor:pointer;text-align:center}
+.day small{display:block;font-size:12px;color:var(--mute)}.day b{font-size:18px}
+.day[aria-pressed=true]{background:var(--rose);border-color:var(--rose);color:#fff}.day[aria-pressed=true] small{color:#fde4ec}
+.slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}
+.slot{border:1.5px solid var(--line);border-radius:12px;background:transparent;color:inherit;font:700 15px Manrope,sans-serif;min-height:44px;cursor:pointer}
+.slot:disabled{opacity:.35;text-decoration:line-through;cursor:default}
+.slot[aria-pressed=true]{background:var(--rose);border-color:var(--rose);color:#fff}
+.lock{color:var(--mute);font-size:14px;margin:0}
+.main{position:fixed;left:0;right:0;bottom:0;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%)}
+.main button{display:block;width:100%;max-width:456px;margin:0 auto;min-height:52px;border:0;border-radius:14px;background:var(--tg);color:#fff;font:800 16px Manrope,sans-serif;cursor:pointer}
+.main button:disabled{background:#9FB7C4;cursor:default}
+.done{display:none;margin:14px 12px}
+.done.on{display:block}
+.okc{text-align:center;padding:22px 14px}
+.okc .big{width:64px;height:64px;border-radius:50%;background:#DDF5E6;margin:0 auto 10px;display:grid;place-items:center}
+.okc .big svg{width:34px;height:34px;stroke:#14653A;fill:none;stroke-width:3}
+.chat{background:linear-gradient(160deg,#D7E8C9,#A9CFC4);border-radius:18px;padding:12px;margin-top:12px;color:#111}
+.m{background:#fff;border-radius:12px 12px 12px 4px;padding:9px 11px;white-space:pre-line;font-size:14px;max-width:92%}
+.m+.m{margin-top:6px}.m small{display:block;color:#3a8fd0;font-weight:700;margin-bottom:2px}
+.again{display:block;margin:14px auto 0;background:transparent;border:1.5px solid var(--line);color:inherit;border-radius:12px;min-height:44px;padding:0 16px;font:700 15px Manrope,sans-serif;cursor:pointer}
+:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="tgbar"><div class="logo">M</div><div><b>Mây Beauty</b><small data-i="bot">мини-приложение</small></div>
+    <div class="lang" role="group" aria-label="Language"><button data-l="ru">RU</button><button data-l="en">EN</button><button data-l="vi">VI</button></div></header>
+  <p class="demo" data-i="demo">Демо: салон вымышленный, запись никуда не отправляется.</p>
+  <div id="flow">
+    <h1 data-i="h1">Запись в салон</h1>
+    <p class="sub" data-i="sub">Выберите услугу, мастера и время. Подтверждение придёт в этот чат.</p>
+    <section><h2><i>1</i><span data-i="s1">Услуга</span></h2><div class="opts" id="svc"></div></section>
+    <section><h2><i>2</i><span data-i="s2">Мастер</span></h2><div class="opts" id="mst"></div></section>
+    <section><h2><i>3</i><span data-i="s3">День и время</span></h2><div class="days" id="days"></div><div class="slots" id="slots"></div></section>
+  </div>
+  <div class="done" id="done"></div>
+</div>
+<div class="main"><button id="go" disabled></button></div>
+<script>
+{
+const IC = {
+  nail:'<path d="M9 21h6M10 21V9a2 2 0 0 1 4 0v12M10 9c0-3 1-6 2-6s2 3 2 6"/>',
+  foot:'<path d="M7 21c-2-4 0-8 1-11s3-6 6-6 3 4 2 7-3 4-3 7 2 3 0 3z"/>',
+  hand:'<path d="M4 14c3-1 5 0 8 2s6 2 8 0M4 10c3-1 5 0 8 2s6 2 8 0"/>',
+  hair:'<path d="M6 4l12 16M18 4 6 20M8 8a2 2 0 1 1 0-4M16 8a2 2 0 1 0 0-4"/>',
+  brow:'<path d="M3 13c4-5 14-5 18 0M6 17c2 1 10 1 12 0"/>'
+};
+const SVC = [
+  {id:'mani', ic:'nail', min:60, price:250000, n:{ru:'Маникюр с покрытием',en:'Gel manicure',vi:'Sơn gel tay'}},
+  {id:'pedi', ic:'foot', min:75, price:300000, n:{ru:'Педикюр',en:'Pedicure',vi:'Chăm sóc móng chân'}},
+  {id:'mass', ic:'hand', min:60, price:400000, n:{ru:'Массаж спины и шеи',en:'Back and neck massage',vi:'Massage lưng và cổ'}},
+  {id:'hair', ic:'hair', min:45, price:200000, n:{ru:'Стрижка и укладка',en:'Haircut and styling',vi:'Cắt và tạo kiểu tóc'}},
+  {id:'brow', ic:'brow', min:40, price:180000, n:{ru:'Брови: форма и окрашивание',en:'Brow shaping and tint',vi:'Tạo dáng và nhuộm mày'}}
+];
+const MST = [
+  {id:'linh', c:'#C8577A', n:'Linh', r:'4,9', d:{ru:'маникюр, педикюр',en:'nails',vi:'móng tay, móng chân'}, can:['mani','pedi','brow']},
+  {id:'anna', c:'#7A5BA6', n:'Анна / Anna', r:'5,0', d:{ru:'массаж',en:'massage',vi:'massage'}, can:['mass']},
+  {id:'mai',  c:'#C0843D', n:'Mai', r:'4,8', d:{ru:'волосы, брови',en:'hair, brows',vi:'tóc, lông mày'}, can:['hair','brow']}
+];
+const T = {
+ ru:{bot:'мини-приложение',demo:'Демо: салон вымышленный, запись никуда не отправляется.',h1:'Запись в салон',sub:'Выберите услугу, мастера и время. Подтверждение придёт в этот чат.',s1:'Услуга',s2:'Мастер',s3:'День и время',min:'мин',pick:'Выберите услугу',pickM:'Сначала выберите услугу',pickT:'Выберите время',book:'Записаться',wd:['Вс','Пн','Вт','Ср','Чт','Пт','Сб'],today:'Сегодня',
+   ok:'Вы записаны',okd:'Мы ждём вас. За 2 часа до визита бот напомнит о записи.',botMsg:(s,m,d,t,p)=>`✅ Запись подтверждена\n${s}\nМастер: ${m}\n${d}, ${t}\nСтоимость: ${p}`,remind:t=>`⏰ Напоминаем: сегодня в ${t} вас ждёт Mây Beauty. Не получается прийти? Нажмите «Перенести».`,admin:(s,m,d,t)=>`🆕 Новая запись: ${s}, ${m}, ${d} ${t}`,adminT:'Администратору в группу:',again:'Записаться ещё раз',rating:'рейтинг',loc:'ru-RU'},
+ en:{bot:'mini app',demo:'Demo: the salon is fictional, nothing is sent.',h1:'Book a visit',sub:'Pick a service, a specialist and a time. Confirmation arrives in this chat.',s1:'Service',s2:'Specialist',s3:'Day and time',min:'min',pick:'Choose a service',pickM:'Choose a service first',pickT:'Choose a time',book:'Book now',wd:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],today:'Today',
+   ok:'You are booked',okd:'See you soon. The bot will remind you 2 hours before the visit.',botMsg:(s,m,d,t,p)=>`✅ Booking confirmed\n${s}\nSpecialist: ${m}\n${d}, ${t}\nPrice: ${p}`,remind:t=>`⏰ Reminder: Mây Beauty is expecting you today at ${t}. Can't make it? Tap “Reschedule”.`,admin:(s,m,d,t)=>`🆕 New booking: ${s}, ${m}, ${d} ${t}`,adminT:'To the staff group:',again:'Book again',rating:'rating',loc:'en-GB'},
+ vi:{bot:'mini app',demo:'Demo: salon là hư cấu, không gửi đi đâu cả.',h1:'Đặt lịch',sub:'Chọn dịch vụ, thợ và giờ. Xác nhận sẽ gửi vào chat này.',s1:'Dịch vụ',s2:'Thợ',s3:'Ngày và giờ',min:'phút',pick:'Chọn dịch vụ',pickM:'Hãy chọn dịch vụ trước',pickT:'Chọn giờ',book:'Đặt lịch',wd:['CN','T2','T3','T4','T5','T6','T7'],today:'Hôm nay',
+   ok:'Đã đặt lịch',okd:'Hẹn gặp bạn. Bot sẽ nhắc trước 2 giờ.',botMsg:(s,m,d,t,p)=>`✅ Đã xác nhận lịch hẹn\n${s}\nThợ: ${m}\n${d}, ${t}\nGiá: ${p}`,remind:t=>`⏰ Nhắc lịch: hôm nay lúc ${t} Mây Beauty chờ bạn. Không đến được? Bấm “Đổi lịch”.`,admin:(s,m,d,t)=>`🆕 Lịch mới: ${s}, ${m}, ${d} ${t}`,adminT:'Gửi vào nhóm nhân viên:',again:'Đặt lịch lại',rating:'đánh giá',loc:'vi-VN'}
+};
+const TIMES = ['10:00','11:00','12:00','13:00','14:00','15:00','16:00','17:00','18:00','19:00'];
+const st = {lang:'ru', svc:null, mst:null, day:0, time:null};
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const vnd = n => n.toLocaleString('vi-VN') + ' ₫';
+const dayDate = i => { const d = new Date(); d.setHours(12,0,0,0); d.setDate(d.getDate() + i); return d; };
+// busy slots: stable pseudo-random per day and master
+const busy = (i, m, t) => ((i * 7 + t * 3 + (m ? m.length : 0)) % 5) === 0;
+
+function render(){
+  const t = T[st.lang];
+  document.documentElement.lang = st.lang;
+  document.querySelectorAll('[data-i]').forEach(el => { const v = t[el.dataset.i]; if (typeof v === 'string') el.textContent = v; });
+  document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === st.lang));
+  $('svc').innerHTML = SVC.map(s => `<button type="button" class="opt" data-s="${s.id}" aria-pressed="${st.svc===s.id}"><span class="ic"><svg viewBox="0 0 24 24">${IC[s.ic]}</svg></span><span><span class="n">${esc(s.n[st.lang])}</span><span class="d">${s.min} ${t.min}</span></span><span class="p">${vnd(s.price)}</span></button>`).join('');
+  const ms = st.svc ? MST.filter(m => m.can.includes(st.svc)) : [];
+  $('mst').innerHTML = st.svc ? ms.map(m => `<button type="button" class="opt" data-m="${m.id}" aria-pressed="${st.mst===m.id}"><span class="ava" style="background:${m.c}">${esc(m.n[0])}</span><span><span class="n">${esc(m.n)}</span><span class="d">${esc(m.d[st.lang])} · ★ ${m.r}</span></span></button>`).join('') : `<p class="lock">${esc(t.pickM)}</p>`;
+  $('days').innerHTML = Array.from({length:10}, (_, i) => { const d = dayDate(i); return `<button type="button" class="day" data-d="${i}" aria-pressed="${st.day===i}"><small>${i ? t.wd[d.getDay()] : esc(t.today)}</small><b>${d.getDate()}</b></button>`; }).join('');
+  const nowH = new Date().getHours();
+  $('slots').innerHTML = TIMES.map((tm, k) => { const off = busy(st.day, st.mst, k) || (st.day === 0 && parseInt(tm) <= nowH); return `<button type="button" class="slot" data-t="${tm}" ${off ? 'disabled' : ''} aria-pressed="${st.time===tm}">${tm}</button>`; }).join('');
+  const go = $('go');
+  go.disabled = !(st.svc && st.mst && st.time);
+  go.textContent = !st.svc ? t.pick : !st.mst ? t.s2 : !st.time ? t.pickT : `${t.book} · ${vnd(SVC.find(s => s.id === st.svc).price)}`;
+}
+
+function finish(){
+  const t = T[st.lang], s = SVC.find(x => x.id === st.svc), m = MST.find(x => x.id === st.mst);
+  const d = dayDate(st.day).toLocaleDateString(t.loc, {weekday:'short', day:'numeric', month:'long'});
+  $('flow').hidden = true; document.querySelector('.main').hidden = true;
+  $('done').className = 'done on';
+  $('done').innerHTML = `<section class="okc"><div class="big"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></div><h1 style="margin:0 0 6px">${esc(t.ok)}</h1><p class="sub" style="margin:0">${esc(t.okd)}</p>
+   <div class="chat" style="text-align:left"><div class="m"><small>Mây Beauty</small>${esc(t.botMsg(s.n[st.lang], m.n, d, st.time, vnd(s.price)))}</div><div class="m"><small>Mây Beauty</small>${esc(t.remind(st.time))}</div></div>
+   <p class="sub" style="margin:14px 0 0;text-align:left">${esc(t.adminT)}</p><div class="chat" style="text-align:left;margin-top:6px"><div class="m">${esc(t.admin(s.n[st.lang], m.n, d, st.time))}</div></div>
+   <button type="button" class="again" id="again">${esc(t.again)}</button></section>`;
+  window.scrollTo({top:0});
+}
+
+document.addEventListener('click', e => {
+  const l = e.target.closest('.lang button'); if (l) { st.lang = l.dataset.l; try{localStorage.setItem('spa-lang', st.lang)}catch(_){} render(); if ($('done').classList.contains('on')) finish(); return; }
+  const s = e.target.closest('[data-s]'); if (s) { st.svc = s.dataset.s; st.mst = null; st.time = null; const only = MST.filter(m => m.can.includes(st.svc)); if (only.length === 1) st.mst = only[0].id; render(); return; }
+  const m = e.target.closest('[data-m]'); if (m) { st.mst = m.dataset.m; st.time = null; render(); return; }
+  const d = e.target.closest('[data-d]'); if (d) { st.day = +d.dataset.d; st.time = null; render(); return; }
+  const t = e.target.closest('[data-t]'); if (t && !t.disabled) { st.time = t.dataset.t; render(); return; }
+  if (e.target.closest('#go') && !$('go').disabled) { finish(); return; }
+  if (e.target.closest('#again')) { Object.assign(st, {svc:null, mst:null, day:0, time:null}); $('flow').hidden = false; document.querySelector('.main').hidden = false; $('done').className = 'done'; render(); }
+});
+
+const q = new URLSearchParams(location.search).get('lang');
+let saved = null; try { saved = localStorage.getItem('spa-lang'); } catch (_) {}
+st.lang = T[q] ? q : T[saved] ? saved : 'ru';
+render();
+}
+</script>
+</body>
+</html>
